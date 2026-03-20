@@ -1,1 +1,0 @@
-globalThis.__RSC_MANIFEST=(globalThis.__RSC_MANIFEST||{});globalThis.__RSC_MANIFEST["/api/upload/cv/route"]={"moduleLoading":{"prefix":"/_next/"},"ssrModuleMapping":{},"edgeSSRModuleMapping":{},"clientModules":{},"entryCSSFiles":{"C:\\Users\\kuki\\Desktop\\oksana\\src\\app\\api\\upload\\cv\\route":[]},"rscModuleMapping":{},"edgeRscModuleMapping":{}};
