@@ -1,0 +1,11 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/_global-error/page": "/_global-error",
+  "/api/applications/[id]/route": "/api/applications/[id]",
+  "/api/applications/route": "/api/applications",
+  "/api/cvs/[id]/route": "/api/cvs/[id]",
+  "/api/cvs/route": "/api/cvs",
+  "/api/upload/cv/route": "/api/upload/cv",
+  "/page": "/",
+  "/applications/[id]/page": "/applications/[id]"
+}

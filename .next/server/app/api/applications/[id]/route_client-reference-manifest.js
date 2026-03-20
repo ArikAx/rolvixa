@@ -1,0 +1,1 @@
+globalThis.__RSC_MANIFEST=(globalThis.__RSC_MANIFEST||{});globalThis.__RSC_MANIFEST["/api/applications/[id]/route"]={"moduleLoading":{"prefix":"/_next/"},"ssrModuleMapping":{},"edgeSSRModuleMapping":{},"clientModules":{},"entryCSSFiles":{"C:\\Users\\kuki\\Desktop\\oksana\\src\\app\\api\\applications\\[id]\\route":[]},"rscModuleMapping":{},"edgeRscModuleMapping":{}};

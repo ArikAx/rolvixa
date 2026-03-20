@@ -1,0 +1,259 @@
+'use client'
+
+import { useState } from 'react'
+import { CVVersion, WORK_TYPES, STATUS_OPTIONS } from '@/types'
+
+interface AddApplicationFormProps {
+  cvs: CVVersion[]
+  onCreated: () => void
+}
+
+interface FieldError {
+  [key: string]: string
+}
+
+export default function AddApplicationForm({ cvs, onCreated }: AddApplicationFormProps) {
+  const [form, setForm] = useState({
+    companyName: '',
+    jobTitle: '',
+    workType: '',
+    cvId: '',
+    applicationDate: '',
+    status: 'APPLIED',
+    jobLink: '',
+    contactName: '',
+    contactEmail: '',
+    notes: '',
+  })
+  const [errors, setErrors] = useState<FieldError>({})
+  const [serverError, setServerError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  function set(field: string, value: string) {
+    setForm((prev) => ({ ...prev, [field]: value }))
+    if (errors[field]) setErrors((prev) => { const n = { ...prev }; delete n[field]; return n })
+  }
+
+  function validate(): boolean {
+    const e: FieldError = {}
+    if (!form.companyName.trim()) e.companyName = 'Company name is required'
+    if (!form.jobTitle.trim()) e.jobTitle = 'Job title is required'
+    if (!form.workType) e.workType = 'Work type is required'
+    if (form.jobLink && !/^https?:\/\/.+/.test(form.jobLink)) {
+      e.jobLink = 'Must be a valid URL (starting with http:// or https://)'
+    }
+    if (form.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contactEmail)) {
+      e.contactEmail = 'Must be a valid email address'
+    }
+    setErrors(e)
+    return Object.keys(e).length === 0
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!validate()) return
+
+    setSubmitting(true)
+    setServerError('')
+
+    try {
+      const res = await fetch('/api/applications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          companyName: form.companyName.trim(),
+          jobTitle: form.jobTitle.trim(),
+          workType: form.workType,
+          cvId: form.cvId || undefined,
+          applicationDate: form.applicationDate || undefined,
+          status: form.status,
+          jobLink: form.jobLink.trim() || undefined,
+          contactName: form.contactName.trim() || undefined,
+          contactEmail: form.contactEmail.trim() || undefined,
+          notes: form.notes.trim() || undefined,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (!res.ok) {
+        if (data.issues) {
+          const fe: FieldError = {}
+          for (const issue of data.issues) {
+            const path = issue.path?.[0] as string
+            if (path) fe[path] = issue.message
+          }
+          setErrors(fe)
+        } else {
+          setServerError(data.error ?? 'Failed to create application')
+        }
+        return
+      }
+
+      setForm({
+        companyName: '', jobTitle: '', workType: '', cvId: '',
+        applicationDate: '', status: 'APPLIED', jobLink: '',
+        contactName: '', contactEmail: '', notes: '',
+      })
+      setErrors({})
+      onCreated()
+    } catch {
+      setServerError('Something went wrong. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const inputCls = (field: string) =>
+    `input-field ${errors[field] ? 'border-red-400 focus:ring-red-300' : ''}`
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {serverError && (
+        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+          {serverError}
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="form-label">
+            Company <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={form.companyName}
+            onChange={(e) => set('companyName', e.target.value)}
+            placeholder="Acme Corp"
+            className={inputCls('companyName')}
+          />
+          {errors.companyName && <p className="form-error">{errors.companyName}</p>}
+        </div>
+
+        <div>
+          <label className="form-label">
+            Job Title <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={form.jobTitle}
+            onChange={(e) => set('jobTitle', e.target.value)}
+            placeholder="Senior Frontend Engineer"
+            className={inputCls('jobTitle')}
+          />
+          {errors.jobTitle && <p className="form-error">{errors.jobTitle}</p>}
+        </div>
+
+        <div>
+          <label className="form-label">
+            Work Type <span className="text-red-500">*</span>
+          </label>
+          <select
+            value={form.workType}
+            onChange={(e) => set('workType', e.target.value)}
+            className={inputCls('workType')}
+          >
+            <option value="">Select work type…</option>
+            {WORK_TYPES.map((t) => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+          {errors.workType && <p className="form-error">{errors.workType}</p>}
+        </div>
+
+        <div>
+          <label className="form-label">CV Version</label>
+          <select
+            value={form.cvId}
+            onChange={(e) => set('cvId', e.target.value)}
+            className="input-field"
+          >
+            <option value="">No CV attached</option>
+            {cvs.map((cv) => (
+              <option key={cv.id} value={cv.id}>
+                {cv.name}{cv.targetRole ? ` — ${cv.targetRole}` : ''}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="form-label">Application Date</label>
+          <input
+            type="date"
+            value={form.applicationDate}
+            onChange={(e) => set('applicationDate', e.target.value)}
+            className="input-field"
+          />
+        </div>
+
+        <div>
+          <label className="form-label">Status</label>
+          <select
+            value={form.status}
+            onChange={(e) => set('status', e.target.value)}
+            className="input-field"
+          >
+            {STATUS_OPTIONS.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label className="form-label">Job Link</label>
+        <input
+          type="url"
+          value={form.jobLink}
+          onChange={(e) => set('jobLink', e.target.value)}
+          placeholder="https://example.com/jobs/123"
+          className={inputCls('jobLink')}
+        />
+        {errors.jobLink && <p className="form-error">{errors.jobLink}</p>}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="form-label">Contact Name</label>
+          <input
+            type="text"
+            value={form.contactName}
+            onChange={(e) => set('contactName', e.target.value)}
+            placeholder="Jane Smith"
+            className="input-field"
+          />
+        </div>
+
+        <div>
+          <label className="form-label">Contact Email</label>
+          <input
+            type="email"
+            value={form.contactEmail}
+            onChange={(e) => set('contactEmail', e.target.value)}
+            placeholder="jane@acme.com"
+            className={inputCls('contactEmail')}
+          />
+          {errors.contactEmail && <p className="form-error">{errors.contactEmail}</p>}
+        </div>
+      </div>
+
+      <div>
+        <label className="form-label">Notes</label>
+        <textarea
+          value={form.notes}
+          onChange={(e) => set('notes', e.target.value)}
+          placeholder="Any additional notes..."
+          rows={3}
+          className="input-field resize-none"
+        />
+      </div>
+
+      <div className="flex justify-end">
+        <button type="submit" disabled={submitting} className="btn-primary">
+          {submitting ? 'Adding…' : 'Add Application'}
+        </button>
+      </div>
+    </form>
+  )
+}

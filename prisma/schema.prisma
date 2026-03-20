@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+enum ApplicationStatus {
+  APPLIED
+  HR
+  INTERVIEW
+  TASK
+  OFFER
+  REJECTED
+  ACCEPTED
+  GHOSTED
+}
+
+model CVVersion {
+  id               String        @id @default(cuid())
+  name             String
+  targetRole       String?
+  fileUrl          String
+  originalFileName String
+  mimeType         String
+  fileSize         Int
+  notes            String?
+  createdAt        DateTime      @default(now())
+  applications     Application[]
+
+  @@index([createdAt])
+}
+
+model Application {
+  id              String            @id @default(cuid())
+  companyName     String
+  jobTitle        String
+  workType        String
+  applicationDate DateTime?
+  status          ApplicationStatus @default(APPLIED)
+  jobLink         String?
+  contactName     String?
+  contactEmail    String?
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  cvId            String?
+  cv              CVVersion?        @relation(fields: [cvId], references: [id], onDelete: SetNull)
+
+  @@index([companyName])
+  @@index([jobTitle])
+  @@index([status])
+  @@index([workType])
+  @@index([cvId])
+  @@index([applicationDate])
+}
