@@ -62,7 +62,7 @@ export default function AnalyticsSection({ applications }: AnalyticsSectionProps
       }
     }
 
-    const statusData = (Object.keys(statusCounts) as ApplicationStatus[])
+    const statusData = (Object.keys(statusCounts) as string[])
       .map((status) => ({ name: STATUS_LABELS[status], value: statusCounts[status]!, color: STATUS_COLORS[status] }))
       .sort((a, b) => b.value - a.value)
 

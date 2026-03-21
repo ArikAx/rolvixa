@@ -104,7 +104,7 @@ export default function ReminderList({
     setModalOpen(false)
     setEditingReminder(null)
     await fetchReminders()
-    onChanged()
+    onChanged?.()
   }
 
   return (
