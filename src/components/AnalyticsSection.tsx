@@ -44,7 +44,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default function AnalyticsSection({ applications }: AnalyticsSectionProps) {
   const { statusData, workTypeData, timelineData } = useMemo(() => {
-    const statusCounts: Partial<Record<ApplicationStatus, number>> = {}
+    const statusCounts: Record<string, number> = {}
     const workTypeCounts: Record<string, number> = {}
     const monthlyCounts: Record<string, number> = {}
 
