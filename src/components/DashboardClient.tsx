@@ -2,18 +2,21 @@
 
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { Application, ApplicationFilters, ApplicationStatus, CVVersion, DashboardStats } from '@/types'
+import { Application, ApplicationFilters, ApplicationStatus, CVVersion, DashboardStats, Reminder } from '@/types'
 import DashboardCards from './DashboardCards'
 import AddCVForm from './AddCVForm'
 import AddApplicationForm from './AddApplicationForm'
 import FiltersBar from './FiltersBar'
 import ApplicationsTable from './ApplicationsTable'
 import EditApplicationModal from './EditApplicationModal'
+import RemindersWidget from './RemindersWidget'
+import AnalyticsSection from './AnalyticsSection'
 
 interface DashboardClientProps {
   initialApplications: Application[]
   initialCVs: CVVersion[]
   stats: DashboardStats
+  reminders: Reminder[]
 }
 
 const EMPTY_FILTERS: ApplicationFilters = {
@@ -27,6 +30,7 @@ export default function DashboardClient({
   initialApplications,
   initialCVs,
   stats,
+  reminders,
 }: DashboardClientProps) {
   const router = useRouter()
 
@@ -36,7 +40,6 @@ export default function DashboardClient({
   const [showAppForm, setShowAppForm] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
-  // Client-side filtering
   const filtered = useMemo(() => {
     return initialApplications.filter((app) => {
       if (filters.search) {
@@ -89,6 +92,9 @@ export default function DashboardClient({
     <>
       {/* Stats */}
       <DashboardCards stats={stats} />
+
+      {/* Reminders widget */}
+      <RemindersWidget reminders={reminders} />
 
       {/* CV Management */}
       <div className="card">
@@ -202,6 +208,9 @@ export default function DashboardClient({
           onDelete={handleDelete}
         />
       </div>
+
+      {/* Analytics */}
+      <AnalyticsSection applications={initialApplications} />
 
       {/* Edit modal */}
       <EditApplicationModal

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { CVVersion, WORK_TYPES, STATUS_OPTIONS } from '@/types'
+import type { ExtractedJobData } from '@/types'
 
 interface AddApplicationFormProps {
   cvs: CVVersion[]
@@ -32,6 +33,35 @@ export default function AddApplicationForm({ cvs, onCreated }: AddApplicationFor
   function set(field: string, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }))
     if (errors[field]) setErrors((prev) => { const n = { ...prev }; delete n[field]; return n })
+  }
+
+  /** Apply extracted job data from Smart Import */
+  function applyImport(data: Partial<ExtractedJobData>) {
+    setForm((prev) => ({
+      ...prev,
+      companyName: data.companyName ?? prev.companyName,
+      jobTitle: data.jobTitle ?? prev.jobTitle,
+      workType: data.workType ?? prev.workType,
+      jobLink: data.jobLink ?? prev.jobLink,
+      notes: buildNotes(prev.notes, data),
+    }))
+    // Clear field errors that were just filled
+    setErrors((prev) => {
+      const n = { ...prev }
+      if (data.companyName) delete n.companyName
+      if (data.jobTitle) delete n.jobTitle
+      if (data.workType) delete n.workType
+      return n
+    })
+  }
+
+  function buildNotes(existing: string, data: Partial<ExtractedJobData>): string {
+    const parts: string[] = []
+    if (existing.trim()) parts.push(existing.trim())
+    if (data.location) parts.push(`Location: ${data.location}`)
+    if (data.salary) parts.push(`Salary: ${data.salary}`)
+    if (data.description) parts.push(`\n--- Job Description ---\n${data.description.slice(0, 2000)}`)
+    return parts.join('\n')
   }
 
   function validate(): boolean {
@@ -114,6 +144,9 @@ export default function AddApplicationForm({ cvs, onCreated }: AddApplicationFor
           {serverError}
         </div>
       )}
+
+      {/* Smart Import widget — temporarily hidden */}
+      {/* <JobLinkImport onApply={applyImport} /> */}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

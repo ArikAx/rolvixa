@@ -8,6 +8,8 @@ export type ApplicationStatus =
   | 'ACCEPTED'
   | 'GHOSTED'
 
+export type ReminderType = 'EMAIL' | 'CALL' | 'LINKEDIN' | 'GENERAL'
+
 export const WORK_TYPES = [
   'Remote',
   'Hybrid',
@@ -29,6 +31,8 @@ export const STATUS_OPTIONS: ApplicationStatus[] = [
   'GHOSTED',
 ]
 
+export const REMINDER_TYPES: ReminderType[] = ['EMAIL', 'CALL', 'LINKEDIN', 'GENERAL']
+
 export interface CVVersion {
   id: string
   name: string
@@ -39,6 +43,18 @@ export interface CVVersion {
   fileSize: number
   notes: string | null
   createdAt: string
+}
+
+export interface Reminder {
+  id: string
+  applicationId: string
+  title: string
+  dueDate: string
+  completed: boolean
+  type: ReminderType
+  notes: string | null
+  createdAt: string
+  updatedAt: string
 }
 
 export interface Application {
@@ -56,6 +72,7 @@ export interface Application {
   updatedAt: string
   cvId: string | null
   cv: CVVersion | null
+  reminders?: Reminder[]
 }
 
 export interface ApplicationFilters {
@@ -70,4 +87,97 @@ export interface DashboardStats {
   interviews: number
   offers: number
   rejected: number
+}
+
+// ── Smart Import ─────────────────────────────────────────────────────────────
+
+export type JobSourceType =
+  | 'greenhouse'
+  | 'lever'
+  | 'ashby'
+  | 'workday'
+  | 'company_site'
+  | 'linkedin_manual'
+  | 'glassdoor_manual'
+  | 'unknown'
+
+export type ExtractionConfidence = 'high' | 'medium' | 'low'
+
+export interface ExtractedJobData {
+  jobTitle: string | null
+  companyName: string | null
+  location: string | null
+  workType: string | null
+  employmentType: string | null
+  seniority: string | null
+  salary: string | null
+  description: string | null
+  skills: string[]
+  postedDate: string | null
+  jobLink: string
+  sourceType: JobSourceType
+  extractionConfidence: ExtractionConfidence
+  extractionWarnings: string[]
+  manualAssistRequired: boolean
+  notes: string | null
+}
+
+export interface CVEducation {
+  institution: string
+  degree: string | null
+  field: string | null
+  startDate: string | null
+  endDate: string | null
+}
+
+export interface CVWorkExperience {
+  company: string
+  title: string
+  startDate: string | null
+  endDate: string | null
+  description: string | null
+}
+
+export interface CVProject {
+  name: string
+  description: string | null
+  url: string | null
+}
+
+export interface ExtractedCVData {
+  fullName: string | null
+  email: string | null
+  phone: string | null
+  location: string | null
+  linkedInUrl: string | null
+  githubUrl: string | null
+  portfolioUrl: string | null
+  summary: string | null
+  skills: string[]
+  languages: string[]
+  education: CVEducation[]
+  workExperience: CVWorkExperience[]
+  projects: CVProject[]
+  certifications: string[]
+  rawText: string
+  detectedSections: string[]
+  extractionWarnings: string[]
+}
+
+export interface JobImportResult {
+  success: boolean
+  mode: 'auto' | 'manual_assist'
+  sourceType: JobSourceType
+  data: Partial<ExtractedJobData>
+  rawText: string | null
+  warnings: string[]
+  error: string | null
+}
+
+export interface CVImportResult {
+  success: boolean
+  data: Partial<ExtractedCVData>
+  rawText: string
+  warnings: string[]
+  error: string | null
 }

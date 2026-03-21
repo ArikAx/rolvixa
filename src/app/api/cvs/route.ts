@@ -1,10 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 import { createCVSchema } from '@/lib/validations'
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = prisma as any
+
 export async function GET() {
+  const session = await auth()
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   try {
-    const cvs = await prisma.cVVersion.findMany({
+    const cvs = await db.cVVersion.findMany({
+      where: { userId: session.user.id },
       orderBy: { createdAt: 'desc' },
     })
     return NextResponse.json(cvs)
@@ -15,6 +25,11 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const session = await auth()
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   try {
     const body = await request.json()
     const parsed = createCVSchema.safeParse(body)
@@ -26,7 +41,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const cv = await prisma.cVVersion.create({ data: parsed.data })
+    const cv = await db.cVVersion.create({
+      data: { ...parsed.data, userId: session.user.id },
+    })
     return NextResponse.json(cv, { status: 201 })
   } catch (error) {
     console.error('POST /api/cvs error:', error)

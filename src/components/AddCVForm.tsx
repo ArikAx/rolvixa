@@ -26,13 +26,17 @@ export default function AddCVForm({ onCreated }: AddCVFormProps) {
   const [submitting, setSubmitting] = useState(false)
   const [errors, setErrors] = useState<FieldError>({})
   const [serverError, setServerError] = useState('')
-
   function validate(): boolean {
     const e: FieldError = {}
     if (!name.trim()) e.name = 'CV name is required'
     if (!uploadedFile) e.file = 'Please upload a PDF file'
     setErrors(e)
     return Object.keys(e).length === 0
+  }
+
+  function handleFileUpload(file: UploadedFile) {
+    setUploadedFile(file)
+    if (errors.file) setErrors((prev) => { const n = { ...prev }; delete n.file; return n })
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -70,7 +74,6 @@ export default function AddCVForm({ onCreated }: AddCVFormProps) {
         return
       }
 
-      // Reset form
       setName('')
       setTargetRole('')
       setNotes('')
@@ -92,6 +95,26 @@ export default function AddCVForm({ onCreated }: AddCVFormProps) {
         </div>
       )}
 
+      {/* PDF Upload */}
+      <div>
+        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+          PDF File <span className="text-red-500">*</span>
+        </label>
+        <CVUploadField
+          uploaded={uploadedFile}
+          onUpload={handleFileUpload}
+          onClear={() => setUploadedFile(null)}
+        />
+        {errors.file && <p className="mt-1 text-xs text-red-600">{errors.file}</p>}
+      </div>
+
+      {/* Extract info from CV — temporarily hidden */}
+      {/* {uploadedFile && extractState.step === 'idle' && ( ... )} */}
+      {/* {extractState.step === 'loading' && ( ... spinner ... )} */}
+      {/* {extractState.step === 'error' && ( ... )} */}
+      {/* {extractState.step === 'review' && ( <CVImportReview ... /> )} */}
+
+      {/* CV metadata fields */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">
@@ -132,18 +155,6 @@ export default function AddCVForm({ onCreated }: AddCVFormProps) {
           rows={2}
           className="input-field resize-none"
         />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1.5">
-          PDF File <span className="text-red-500">*</span>
-        </label>
-        <CVUploadField
-          uploaded={uploadedFile}
-          onUpload={setUploadedFile}
-          onClear={() => setUploadedFile(null)}
-        />
-        {errors.file && <p className="mt-1 text-xs text-red-600">{errors.file}</p>}
       </div>
 
       <div className="flex justify-end">

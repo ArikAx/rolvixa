@@ -1,10 +1,15 @@
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
+import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
-import { Application } from '@/types'
+import { Application, Reminder } from '@/types'
 import StatusBadge from '@/components/StatusBadge'
+import ReminderList from '@/components/ReminderList'
 
 export const dynamic = 'force-dynamic'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = prisma as any
 
 interface Props {
   params: Promise<{ id: string }>
@@ -26,16 +31,23 @@ function formatBytes(bytes: number) {
 }
 
 export default async function ApplicationDetailPage({ params }: Props) {
+  const session = await auth()
+  if (!session?.user?.id) redirect('/login')
+
   const { id } = await params
 
-  const raw = await prisma.application.findUnique({
-    where: { id },
-    include: { cv: true },
+  const raw = await db.application.findFirst({
+    where: { id, userId: session.user.id },
+    include: {
+      cv: true,
+      reminders: { orderBy: { dueDate: 'asc' } },
+    },
   })
 
   if (!raw) notFound()
 
   const app = raw as unknown as Application
+  const reminders = (raw.reminders ?? []) as unknown as Reminder[]
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
@@ -188,6 +200,17 @@ export default async function ApplicationDetailPage({ params }: Props) {
           </div>
         </div>
       )}
+
+      {/* Reminders */}
+      <div className="card mt-6">
+        <div className="card-body">
+          <ReminderList
+            applicationId={app.id}
+            initialReminders={reminders}
+            onChanged={() => {}}
+          />
+        </div>
+      </div>
     </div>
   )
 }

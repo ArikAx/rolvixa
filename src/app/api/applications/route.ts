@@ -1,8 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
 import { createApplicationSchema } from '@/lib/validations'
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = prisma as any
+
 export async function GET(request: NextRequest) {
+  const session = await auth()
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   try {
     const { searchParams } = request.nextUrl
     const search = searchParams.get('search') ?? ''
@@ -10,7 +19,7 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get('status') ?? ''
     const cvId = searchParams.get('cvId') ?? ''
 
-    const where: Record<string, unknown> = {}
+    const where: Record<string, unknown> = { userId: session.user.id }
 
     if (search) {
       where.OR = [
@@ -26,7 +35,7 @@ export async function GET(request: NextRequest) {
       where.cvId = cvId
     }
 
-    const applications = await prisma.application.findMany({
+    const applications = await db.application.findMany({
       where,
       include: { cv: true },
       orderBy: { createdAt: 'desc' },
@@ -35,14 +44,16 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(applications)
   } catch (error) {
     console.error('GET /api/applications error:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch applications' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Failed to fetch applications' }, { status: 500 })
   }
 }
 
 export async function POST(request: NextRequest) {
+  const session = await auth()
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   try {
     const body = await request.json()
     const parsed = createApplicationSchema.safeParse(body)
@@ -56,11 +67,12 @@ export async function POST(request: NextRequest) {
 
     const { cvId, applicationDate, ...rest } = parsed.data
 
-    const application = await prisma.application.create({
+    const application = await db.application.create({
       data: {
         ...rest,
         cvId: cvId ?? null,
         applicationDate: applicationDate ? new Date(applicationDate) : null,
+        userId: session.user.id,
       },
       include: { cv: true },
     })
@@ -68,9 +80,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(application, { status: 201 })
   } catch (error) {
     console.error('POST /api/applications error:', error)
-    return NextResponse.json(
-      { error: 'Failed to create application' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Failed to create application' }, { status: 500 })
   }
 }
