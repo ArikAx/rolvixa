@@ -25,8 +25,8 @@ export default function RegisterPage() {
       setError('Passwords do not match.')
       return
     }
-    if (password.length < 12) {
-      setError('Password must be at least 12 characters.')
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.')
       return
     }
 
@@ -107,7 +107,7 @@ export default function RegisterPage() {
                 <PasswordInput
                   id="password" label="Password" autoComplete="new-password" required
                   value={password} onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 12 characters"
+                  placeholder="At least 8 characters"
                 />
                 <PasswordStrength password={password} />
                 <p className="mt-1 text-xs text-slate-400">
@@ -123,7 +123,7 @@ export default function RegisterPage() {
 
               {error && <p className="form-error">{error}</p>}
 
-              <button type="submit" disabled={loading || password.length < 12} className="btn-primary w-full justify-center">
+              <button type="submit" disabled={loading || password.length < 8} className="btn-primary w-full justify-center">
                 {loading ? 'Creating account…' : 'Create account'}
               </button>
             </form>

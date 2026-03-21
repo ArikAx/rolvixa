@@ -146,10 +146,10 @@ export function validatePasswordStrength(password: string): {
   message: string
 } {
   const len = password.length
-  if (len < 12) return { valid: false, score: 0, message: 'Too short — use at least 12 characters' }
-  if (len < 16) return { valid: true, score: 1, message: 'Weak — longer is better' }
-  if (len < 20) return { valid: true, score: 2, message: 'Fair' }
-  if (len < 28) return { valid: true, score: 3, message: 'Strong' }
+  if (len < 8) return { valid: false, score: 0, message: 'Too short — use at least 8 characters' }
+  if (len < 12) return { valid: true, score: 1, message: 'Weak — longer is better' }
+  if (len < 16) return { valid: true, score: 2, message: 'Fair' }
+  if (len < 24) return { valid: true, score: 3, message: 'Strong' }
   return { valid: true, score: 4, message: 'Very strong' }
 }
 

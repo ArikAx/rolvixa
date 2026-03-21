@@ -40,7 +40,7 @@ export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, 
     setPwError(null)
     setPwSuccess(false)
     if (newPw !== confirmPw) { setPwError('Passwords do not match.'); return }
-    if (newPw.length < 12) { setPwError('New password must be at least 12 characters.'); return }
+    if (newPw.length < 8) { setPwError('New password must be at least 8 characters.'); return }
     setPwLoading(true)
     try {
       const res = await fetch('/api/auth/change-password', {
@@ -125,7 +125,7 @@ export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, 
               value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} placeholder="Current password" />
             <div>
               <PasswordInput id="newPw" label="New password" autoComplete="new-password" required
-                value={newPw} onChange={(e) => setNewPw(e.target.value)} placeholder="At least 12 characters" />
+                value={newPw} onChange={(e) => setNewPw(e.target.value)} placeholder="At least 8 characters" />
               <PasswordStrength password={newPw} />
             </div>
             <PasswordInput id="confirmPw" label="Confirm new password" autoComplete="new-password" required

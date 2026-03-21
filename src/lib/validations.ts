@@ -90,7 +90,7 @@ export type UpdateReminderInput = z.infer<typeof updateReminderSchema>
 export const registerSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
   email: z.string().email('Invalid email address').transform(s => s.toLowerCase().trim()),
-  password: z.string().min(12, 'Password must be at least 12 characters').max(128),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(128),
   confirmPassword: z.string(),
 }).refine((d) => d.password === d.confirmPassword, {
   message: 'Passwords do not match',
@@ -108,7 +108,7 @@ export const forgotPasswordSchema = z.object({
 
 export const resetPasswordSchema = z.object({
   token: z.string().min(1),
-  password: z.string().min(12, 'Password must be at least 12 characters').max(128),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(128),
   confirmPassword: z.string(),
 }).refine((d) => d.password === d.confirmPassword, {
   message: 'Passwords do not match',
@@ -117,7 +117,7 @@ export const resetPasswordSchema = z.object({
 
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),
-  newPassword: z.string().min(12, 'Password must be at least 12 characters').max(128),
+  newPassword: z.string().min(8, 'Password must be at least 8 characters').max(128),
   confirmPassword: z.string(),
 }).refine((d) => d.newPassword === d.confirmPassword, {
   message: 'Passwords do not match',

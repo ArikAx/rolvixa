@@ -65,7 +65,7 @@ function ResetForm() {
         <PasswordInput
           id="password" label="New password" autoComplete="new-password" required
           value={password} onChange={(e) => setPassword(e.target.value)}
-          placeholder="At least 12 characters"
+          placeholder="At least 8 characters"
         />
         <PasswordStrength password={password} />
       </div>
