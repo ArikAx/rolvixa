@@ -1,15 +1,5 @@
 import { z } from 'zod'
 
-const STATUS_VALUES = [
-  'APPLIED',
-  'HR',
-  'INTERVIEW',
-  'TASK',
-  'OFFER',
-  'REJECTED',
-  'ACCEPTED',
-  'GHOSTED',
-] as const
 
 // Preprocess helper — coerce empty string to undefined
 const emptyToUndefined = z.preprocess(
@@ -51,7 +41,7 @@ export const createApplicationSchema = z.object({
     (v) => (v === '' || v === null ? undefined : v),
     z.string().optional()
   ),
-  status: z.enum(STATUS_VALUES).default('APPLIED'),
+  status: z.string().min(1, 'Status is required').max(100).default('NEW'),
   jobLink: optionalUrl,
   contactName: emptyToUndefined,
   contactEmail: optionalEmail,

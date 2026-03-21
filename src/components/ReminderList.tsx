@@ -7,7 +7,7 @@ import AddReminderModal from './AddReminderModal'
 interface ReminderListProps {
   applicationId: string
   initialReminders: Reminder[]
-  onChanged: () => void
+  onChanged?: () => void
 }
 
 function formatDate(dateStr: string) {
@@ -72,7 +72,7 @@ export default function ReminderList({
         body: JSON.stringify({ completed: !reminder.completed }),
       })
       await fetchReminders()
-      onChanged()
+      onChanged?.()
     } finally {
       setTogglingId(null)
     }
@@ -84,7 +84,7 @@ export default function ReminderList({
     try {
       await fetch(`/api/reminders/${id}`, { method: 'DELETE' })
       await fetchReminders()
-      onChanged()
+      onChanged?.()
     } finally {
       setDeletingId(null)
     }

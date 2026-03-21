@@ -9,6 +9,12 @@ export default auth((req) => {
   const isLoggedIn = !!req.auth
   const session = req.auth
 
+  // Landing page — public, but redirect authenticated users to dashboard
+  if (pathname === '/') {
+    if (isLoggedIn) return NextResponse.redirect(new URL('/dashboard', req.url))
+    return NextResponse.next()
+  }
+
   const isAuthPublic =
     pathname.startsWith('/login') ||
     pathname.startsWith('/register') ||
@@ -23,7 +29,7 @@ export default auth((req) => {
     if (isLoggedIn && !pathname.startsWith('/verify-email') &&
         (pathname === '/login' || pathname === '/register' ||
          pathname === '/forgot-password' || pathname.startsWith('/reset-password'))) {
-      return NextResponse.redirect(new URL('/', req.url))
+      return NextResponse.redirect(new URL('/dashboard', req.url))
     }
     return NextResponse.next()
   }

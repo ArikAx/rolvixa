@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { ExtractedCVData, CVWorkExperience, CVEducation } from '@/types'
+import type { ExtractedCVData, CVWorkExperience, CVEducation, CVProject } from '@/types'
 
 interface CVImportReviewProps {
   readonly data: Partial<ExtractedCVData>
@@ -20,7 +20,6 @@ export default function CVImportReview({
   const [fullName, setFullName] = useState(data.fullName ?? '')
   const [email, setEmail] = useState(data.email ?? '')
   const [phone, setPhone] = useState(data.phone ?? '')
-  const [location, setLocation] = useState(data.location ?? '')
   const [linkedIn, setLinkedIn] = useState(data.linkedInUrl ?? '')
   const [github, setGithub] = useState(data.githubUrl ?? '')
   const [portfolio, setPortfolio] = useState(data.portfolioUrl ?? '')
@@ -39,6 +38,9 @@ export default function CVImportReview({
     data.workExperience ?? []
   )
   const [education, setEducation] = useState<CVEducation[]>(data.education ?? [])
+
+  // Projects
+  const [projects, setProjects] = useState<CVProject[]>(data.projects ?? [])
 
   // Certifications
   const [certsRaw, setCertsRaw] = useState((data.certifications ?? []).join('\n'))
@@ -61,19 +63,31 @@ export default function CVImportReview({
     )
   }
 
+  function updateProject(idx: number, field: keyof CVProject, value: string) {
+    setProjects((prev) =>
+      prev.map((p, i) => (i === idx ? { ...p, [field]: value } : p))
+    )
+  }
+
   function buildNotes(): string {
     const lines: string[] = []
     if (email) lines.push(`Email: ${email}`)
     if (phone) lines.push(`Phone: ${phone}`)
-    if (location) lines.push(`Location: ${location}`)
     if (linkedIn) lines.push(`LinkedIn: ${linkedIn}`)
     if (github) lines.push(`GitHub: ${github}`)
     if (portfolio) lines.push(`Portfolio: ${portfolio}`)
     if (summary) lines.push(`\nSummary:\n${summary}`)
     const skills = skillsRaw.split(',').map((s) => s.trim()).filter(Boolean)
-    if (skills.length) lines.push(`\nSkills: ${skills.join(', ')}`)
+    if (skills.length) lines.push(`\nTechnical Skills: ${skills.join(', ')}`)
     const langs = languagesRaw.split(',').map((s) => s.trim()).filter(Boolean)
     if (langs.length) lines.push(`Languages: ${langs.join(', ')}`)
+    if (projects.length) {
+      lines.push(`\nProjects:`)
+      for (const p of projects) {
+        const desc = p.description ? `: ${p.description}` : ''
+        lines.push(`• ${p.name}${desc}`)
+      }
+    }
     return lines.join('\n')
   }
 
@@ -152,9 +166,6 @@ export default function CVImportReview({
           <Field label="Phone">
             <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} className="input-field text-sm" placeholder="+1 555 000 0000" />
           </Field>
-          <Field label="Location">
-            <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} className="input-field text-sm" placeholder="Tel Aviv, Israel" />
-          </Field>
           <Field label="LinkedIn URL">
             <input type="url" value={linkedIn} onChange={(e) => setLinkedIn(e.target.value)} className="input-field text-sm" placeholder="https://linkedin.com/in/..." />
           </Field>
@@ -184,7 +195,7 @@ export default function CVImportReview({
 
       {/* ── Skills ────────────────────────────────────────────────── */}
       {(skillsRaw || (data.skills?.length ?? 0) > 0) && (
-        <Section title={`Skills (${skillsRaw.split(',').filter((s) => s.trim()).length} detected)`}>
+        <Section title={`Technical Skills (${skillsRaw.split(',').filter((s) => s.trim()).length} detected)`}>
           <textarea
             value={skillsRaw}
             onChange={(e) => setSkillsRaw(e.target.value)}
@@ -270,6 +281,34 @@ export default function CVImportReview({
                     />
                   </Field>
                 )}
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {/* ── Projects ──────────────────────────────────────────────── */}
+      {projects.length > 0 && (
+        <Section title={`Projects (${projects.length})`}>
+          <div className="space-y-3">
+            {projects.map((proj, i) => (
+              <div key={`${proj.name}-${i}`} className="rounded-lg bg-white border border-slate-200 p-3 space-y-2">
+                <Field label="Project name">
+                  <input
+                    type="text"
+                    value={proj.name}
+                    onChange={(e) => updateProject(i, 'name', e.target.value)}
+                    className="input-field text-sm"
+                  />
+                </Field>
+                <Field label="Description">
+                  <textarea
+                    value={proj.description ?? ''}
+                    onChange={(e) => updateProject(i, 'description', e.target.value)}
+                    rows={2}
+                    className="input-field text-sm resize-y w-full"
+                  />
+                </Field>
               </div>
             ))}
           </div>

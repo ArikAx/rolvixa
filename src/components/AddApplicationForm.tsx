@@ -4,6 +4,19 @@ import { useState } from 'react'
 import { CVVersion, WORK_TYPES, STATUS_OPTIONS } from '@/types'
 import type { ExtractedJobData } from '@/types'
 
+const STATUS_LABELS: Record<string, string> = {
+  NEW: 'New',
+  APPLIED: 'Applied',
+  HR: 'HR Screen',
+  INTERVIEW: 'Interview',
+  TASK: 'Task',
+  OFFER: 'Offer',
+  REJECTED: 'Rejected',
+  ACCEPTED: 'Accepted',
+  GHOSTED: 'Ghosted',
+  OTHER: 'Other',
+}
+
 interface AddApplicationFormProps {
   cvs: CVVersion[]
   onCreated: () => void
@@ -20,7 +33,8 @@ export default function AddApplicationForm({ cvs, onCreated }: AddApplicationFor
     workType: '',
     cvId: '',
     applicationDate: '',
-    status: 'APPLIED',
+    status: 'NEW',
+    customStatus: '',
     jobLink: '',
     contactName: '',
     contactEmail: '',
@@ -87,6 +101,11 @@ export default function AddApplicationForm({ cvs, onCreated }: AddApplicationFor
     setServerError('')
 
     try {
+      const resolvedStatus =
+        form.status === 'CUSTOM'
+          ? form.customStatus.trim() || 'OTHER'
+          : form.status
+
       const res = await fetch('/api/applications', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -96,7 +115,7 @@ export default function AddApplicationForm({ cvs, onCreated }: AddApplicationFor
           workType: form.workType,
           cvId: form.cvId || undefined,
           applicationDate: form.applicationDate || undefined,
-          status: form.status,
+          status: resolvedStatus,
           jobLink: form.jobLink.trim() || undefined,
           contactName: form.contactName.trim() || undefined,
           contactEmail: form.contactEmail.trim() || undefined,
@@ -122,7 +141,7 @@ export default function AddApplicationForm({ cvs, onCreated }: AddApplicationFor
 
       setForm({
         companyName: '', jobTitle: '', workType: '', cvId: '',
-        applicationDate: '', status: 'APPLIED', jobLink: '',
+        applicationDate: '', status: 'NEW', customStatus: '', jobLink: '',
         contactName: '', contactEmail: '', notes: '',
       })
       setErrors({})
@@ -228,9 +247,21 @@ export default function AddApplicationForm({ cvs, onCreated }: AddApplicationFor
             className="input-field"
           >
             {STATUS_OPTIONS.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{STATUS_LABELS[s] ?? s}</option>
             ))}
+            <option value="CUSTOM">Custom…</option>
           </select>
+          {form.status === 'CUSTOM' && (
+            <input
+              type="text"
+              value={form.customStatus}
+              onChange={(e) => set('customStatus', e.target.value)}
+              placeholder="Enter custom status…"
+              maxLength={100}
+              className="input-field mt-2"
+              autoFocus
+            />
+          )}
         </div>
       </div>
 

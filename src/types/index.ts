@@ -1,4 +1,5 @@
 export type ApplicationStatus =
+  | 'NEW'
   | 'APPLIED'
   | 'HR'
   | 'INTERVIEW'
@@ -7,6 +8,8 @@ export type ApplicationStatus =
   | 'REJECTED'
   | 'ACCEPTED'
   | 'GHOSTED'
+  | 'OTHER'
+  | (string & {})
 
 export type ReminderType = 'EMAIL' | 'CALL' | 'LINKEDIN' | 'GENERAL'
 
@@ -21,6 +24,7 @@ export const WORK_TYPES = [
 ] as const
 
 export const STATUS_OPTIONS: ApplicationStatus[] = [
+  'NEW',
   'APPLIED',
   'HR',
   'INTERVIEW',
@@ -29,6 +33,7 @@ export const STATUS_OPTIONS: ApplicationStatus[] = [
   'REJECTED',
   'ACCEPTED',
   'GHOSTED',
+  'OTHER',
 ]
 
 export const REMINDER_TYPES: ReminderType[] = ['EMAIL', 'CALL', 'LINKEDIN', 'GENERAL']

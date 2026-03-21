@@ -44,7 +44,7 @@ export default function EditApplicationModal({
         workType: application.workType,
         cvId: application.cvId ?? '',
         applicationDate: application.applicationDate
-          ? application.applicationDate.slice(0, 10)
+          ? String(application.applicationDate).slice(0, 10)
           : '',
         status: application.status,
         jobLink: application.jobLink ?? '',
@@ -249,7 +249,19 @@ export default function EditApplicationModal({
           </div>
 
           <div>
-            <label className="form-label">Job Link</label>
+            <div className="flex items-center justify-between">
+              <label className="form-label">Job Link</label>
+              {form.jobLink && !errors.jobLink && (
+                <a
+                  href={form.jobLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mb-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:underline"
+                >
+                  Open ↗
+                </a>
+              )}
+            </div>
             <input
               type="url"
               value={form.jobLink}

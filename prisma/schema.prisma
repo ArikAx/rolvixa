@@ -7,17 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-enum ApplicationStatus {
-  APPLIED
-  HR
-  INTERVIEW
-  TASK
-  OFFER
-  REJECTED
-  ACCEPTED
-  GHOSTED
-}
-
 enum ReminderType {
   EMAIL
   CALL
@@ -68,7 +57,7 @@ model Application {
   jobTitle        String
   workType        String
   applicationDate DateTime?
-  status          ApplicationStatus @default(APPLIED)
+  status          String            @default("APPLIED")
   jobLink         String?
   contactName     String?
   contactEmail    String?

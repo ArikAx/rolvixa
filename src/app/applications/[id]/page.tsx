@@ -207,7 +207,6 @@ export default async function ApplicationDetailPage({ params }: Props) {
           <ReminderList
             applicationId={app.id}
             initialReminders={reminders}
-            onChanged={() => {}}
           />
         </div>
       </div>

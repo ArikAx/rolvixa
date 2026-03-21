@@ -28,11 +28,11 @@ const SECTION_PATTERNS: Record<string, RegExp> = {
   skills:
     /^(SKILLS|TECHNICAL SKILLS|TECHNICALSKILLS|CORE COMPETENCIES|TECHNOLOGIES|TECH STACK|KEY SKILLS|TOOLS)$/,
   experience:
-    /^(EXPERIENCE|WORK EXPERIENCE|EMPLOYMENT|PROFESSIONAL EXPERIENCE|CAREER HISTORY|WORK HISTORY|PROJECTS?)$/,
+    /^(EXPERIENCE|WORK EXPERIENCE|EMPLOYMENT|PROFESSIONAL EXPERIENCE|CAREER HISTORY|WORK HISTORY|RESEARCH EXPERIENCE|RESEARCH|PROJECTS?)$/,
   education:
     /^(EDUCATION|ACADEMIC|QUALIFICATIONS|ACADEMIC BACKGROUND|STUDIES)$/,
   certifications:
-    /^(CERTIFICATIONS?|CERTIFICATES?|LICENSES?|AWARDS?|ACHIEVEMENTS?)$/,
+    /^(CERTIFICATIONS?|CERTIFICATES?|LICENSES?|AWARDS?|ACHIEVEMENTS?|NOTABLE AWARDS?|HONORS?)$/,
   languages:
     /^(LANGUAGES?|SPOKEN LANGUAGES?|LANGUAGE SKILLS)$/,
   military:
@@ -370,9 +370,11 @@ export function parseCVStructure(rawText: string): ExtractedCVData {
     education: sectionMap['education'] ? parseEducation(sectionMap['education']) : [],
     workExperience: sectionMap['experience'] ? parseExperience(sectionMap['experience']) : [],
     projects: sectionMap['projects'] ? parseProjects(sectionMap['projects']) : [],
-    certifications: sectionMap['certifications']
-      ? parseCertifications(sectionMap['certifications'])
-      : [],
+    certifications: parseCertifications([
+      ...(sectionMap['certifications'] ?? []),
+      ...(sectionMap['military'] ?? []),
+      ...(sectionMap['volunteer'] ?? []),
+    ]),
     rawText: rawText.slice(0, 50_000),
     detectedSections,
     extractionWarnings: [],
