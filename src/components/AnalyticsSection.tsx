@@ -14,13 +14,13 @@ import {
   LineChart,
   Line,
 } from 'recharts'
-import { Application, ApplicationStatus } from '@/types'
+import { Application } from '@/types'
 
 interface AnalyticsSectionProps {
   applications: Application[]
 }
 
-const STATUS_COLORS: Record<ApplicationStatus, string> = {
+const STATUS_COLORS: Record<string, string> = {
   APPLIED: '#3b82f6',
   HR: '#7c3aed',
   INTERVIEW: '#f59e0b',
@@ -31,7 +31,7 @@ const STATUS_COLORS: Record<ApplicationStatus, string> = {
   GHOSTED: '#94a3b8',
 }
 
-const STATUS_LABELS: Record<ApplicationStatus, string> = {
+const STATUS_LABELS: Record<string, string> = {
   APPLIED: 'Applied',
   HR: 'HR Screen',
   INTERVIEW: 'Interview',
