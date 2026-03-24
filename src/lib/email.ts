@@ -18,7 +18,7 @@ export async function sendVerificationEmail(email: string, name: string | null, 
   const url = `${APP_URL}/verify-email?token=${token}`
   await sendEmail(
     email,
-    'Verify your email — Job Tracker',
+    'Verify your email — ApplyTrack',
     `<p>Hi ${name ?? 'there'},</p>
      <p>Click the link below to verify your email address. It expires in 24 hours.</p>
      <p><a href="${url}">${url}</a></p>
@@ -30,7 +30,7 @@ export async function sendPasswordResetEmail(email: string, token: string): Prom
   const url = `${APP_URL}/reset-password?token=${token}`
   await sendEmail(
     email,
-    'Reset your password — Job Tracker',
+    'Reset your password — ApplyTrack',
     `<p>A password reset was requested for this email address.</p>
      <p>Click the link below to set a new password. It expires in 1 hour and can only be used once.</p>
      <p><a href="${url}">${url}</a></p>
@@ -41,7 +41,7 @@ export async function sendPasswordResetEmail(email: string, token: string): Prom
 export async function sendFeedbackEmail(name: string, email: string, message: string): Promise<void> {
   await sendEmail(
     'arikax.com@gmail.com',
-    `Feedback from ${name} — Job Tracker`,
+    `Feedback from ${name} — ApplyTrack`,
     `<p><strong>Name:</strong> ${name}</p>
      <p><strong>Email:</strong> ${email}</p>
      <p><strong>Message:</strong></p>
@@ -53,7 +53,7 @@ export async function sendEmailAlreadyRegistered(email: string): Promise<void> {
   const loginUrl = `${APP_URL}/login`
   await sendEmail(
     email,
-    'Registration attempt — Job Tracker',
+    'Registration attempt — ApplyTrack',
     `<p>Someone tried to register with your email address.</p>
      <p>If that was you, <a href="${loginUrl}">sign in instead</a>.</p>
      <p>If it wasn't you, ignore this email.</p>`
