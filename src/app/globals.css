@@ -1,40 +1,117 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+/* ApplyTrack Design System — Premium purple/blue palette */
+
+@theme {
+  /* Core surfaces */
+  --color-background: hsl(220 25% 97%);
+  --color-foreground: hsl(224 30% 12%);
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(224 30% 12%);
+  --color-primary: hsl(262 72% 57%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-primary-light: hsl(262 72% 95%);
+  --color-secondary: hsl(220 20% 94%);
+  --color-secondary-foreground: hsl(224 30% 20%);
+  --color-muted: hsl(220 18% 92%);
+  --color-muted-foreground: hsl(220 12% 52%);
+  --color-accent: hsl(262 60% 96%);
+  --color-accent-foreground: hsl(262 72% 45%);
+  --color-destructive: hsl(0 84% 60%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+  --color-border: hsl(220 20% 89%);
+  --color-input: hsl(220 20% 89%);
+  --color-ring: hsl(262 72% 57%);
+
+  /* Sidebar (dark) */
+  --color-sidebar: hsl(224 30% 10%);
+  --color-sidebar-foreground: hsl(220 20% 80%);
+  --color-sidebar-primary: hsl(262 72% 57%);
+  --color-sidebar-primary-foreground: hsl(0 0% 100%);
+  --color-sidebar-accent: hsl(224 25% 16%);
+  --color-sidebar-accent-foreground: hsl(0 0% 100%);
+  --color-sidebar-border: hsl(224 25% 16%);
+  --color-sidebar-muted: hsl(224 20% 55%);
+
+  /* Status colors */
+  --color-status-applied: hsl(213 94% 55%);
+  --color-status-applied-bg: hsl(213 94% 95%);
+  --color-status-interview: hsl(262 72% 57%);
+  --color-status-interview-bg: hsl(262 72% 95%);
+  --color-status-offer: hsl(142 72% 42%);
+  --color-status-offer-bg: hsl(142 72% 93%);
+  --color-status-rejected: hsl(0 84% 60%);
+  --color-status-rejected-bg: hsl(0 84% 95%);
+  --color-status-saved: hsl(38 95% 52%);
+  --color-status-saved-bg: hsl(38 95% 93%);
+  --color-status-hr: hsl(262 72% 57%);
+  --color-status-hr-bg: hsl(262 72% 95%);
+  --color-status-task: hsl(38 95% 52%);
+  --color-status-task-bg: hsl(38 95% 93%);
+  --color-status-accepted: hsl(142 72% 42%);
+  --color-status-accepted-bg: hsl(142 72% 93%);
+  --color-status-ghosted: hsl(220 12% 52%);
+  --color-status-ghosted-bg: hsl(220 18% 92%);
+  --color-status-new: hsl(213 94% 55%);
+  --color-status-new-bg: hsl(213 94% 95%);
+
+  /* Chart colors */
+  --color-chart-1: hsl(262 72% 57%);
+  --color-chart-2: hsl(213 94% 55%);
+  --color-chart-3: hsl(142 72% 42%);
+  --color-chart-4: hsl(38 95% 52%);
+  --color-chart-5: hsl(0 84% 60%);
+
+  /* Shadows */
+  --shadow-card: 0 4px 12px -2px hsl(224 30% 12% / 0.08), 0 2px 6px -2px hsl(224 30% 12% / 0.06);
+  --shadow-card-lg: 0 12px 32px -4px hsl(224 30% 12% / 0.12), 0 4px 12px -4px hsl(224 30% 12% / 0.08);
+}
 
 @layer base {
+  * {
+    @apply border-border;
+  }
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   }
 }
 
 @layer components {
   .input-field {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900
-           placeholder:text-slate-400
-           focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200
+    @apply w-full rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground
+           placeholder:text-muted-foreground
+           focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20
            transition;
   }
 
   .form-label {
-    @apply block text-sm font-medium text-slate-700 mb-1;
+    @apply block text-sm font-medium text-foreground mb-1;
   }
 
   .form-error {
-    @apply mt-1 text-xs text-red-600;
+    @apply mt-1 text-xs text-destructive;
   }
 
   .btn-primary {
-    @apply inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold
-           text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2
-           focus:ring-indigo-400 focus:ring-offset-2 disabled:opacity-50
+    @apply inline-flex items-center rounded-xl px-4 py-2 text-sm font-semibold
+           text-primary-foreground shadow-sm hover:opacity-90 focus:outline-none focus:ring-2
+           focus:ring-primary/40 focus:ring-offset-2 disabled:opacity-50
            disabled:cursor-not-allowed transition;
+    background: linear-gradient(135deg, hsl(262 72% 57%), hsl(213 94% 55%));
   }
 
   .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded-2xl border border-border bg-card shadow-card;
   }
 
   .card-header {
-    @apply border-b border-slate-200 px-6 py-4;
+    @apply border-b border-border px-6 py-4;
   }
 
   .card-body {
@@ -42,6 +119,21 @@
   }
 
   .section-title {
-    @apply text-base font-semibold text-slate-900;
+    @apply text-base font-semibold text-foreground;
+  }
+}
+
+@layer utilities {
+  .gradient-primary {
+    background: linear-gradient(135deg, hsl(262 72% 57%), hsl(213 94% 55%));
+  }
+  .text-gradient {
+    background: linear-gradient(135deg, hsl(262 72% 57%), hsl(213 94% 55%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .gradient-hero {
+    background: linear-gradient(160deg, hsl(220 25% 97%) 0%, hsl(262 72% 97%) 50%, hsl(213 94% 96%) 100%);
   }
 }

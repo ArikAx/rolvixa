@@ -54,7 +54,7 @@ function ResetForm() {
   if (success) {
     return (
       <div className="space-y-2 text-center">
-        <p className="text-sm text-emerald-600 font-medium">Password updated. Redirecting to sign in…</p>
+        <p className="text-sm text-status-offer font-medium">Password updated. Redirecting to sign in…</p>
       </div>
     )
   }
@@ -84,20 +84,22 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Set new password</h1>
+    <div className="min-h-screen gradient-hero flex flex-col items-center justify-center px-4 py-12">
+      <Link href="/" className="mb-8 text-2xl font-bold text-foreground">
+        Apply<span className="text-gradient">Track</span>
+      </Link>
+      <div className="w-full max-w-[420px] bg-card rounded-3xl p-8 shadow-card-lg border border-border">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-foreground">Set new password</h1>
+          <p className="text-sm text-muted-foreground mt-2">Choose a strong password for your account.</p>
         </div>
-        <div className="card card-body">
-          <Suspense fallback={null}>
-            <ResetForm />
-          </Suspense>
-        </div>
-        <p className="mt-4 text-center text-sm">
-          <Link href="/login" className="text-slate-500 hover:text-slate-800">Back to sign in</Link>
-        </p>
+        <Suspense fallback={null}>
+          <ResetForm />
+        </Suspense>
       </div>
+      <p className="mt-5 text-center text-sm">
+        <Link href="/login" className="text-muted-foreground hover:text-foreground transition">Back to sign in</Link>
+      </p>
     </div>
   )
 }

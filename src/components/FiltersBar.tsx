@@ -77,7 +77,7 @@ export default function FiltersBar({ filters, onChange, cvs, onClear }: FiltersB
         <button
           type="button"
           onClick={onClear}
-          className="mb-0 h-10 rounded-lg px-4 text-sm font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 transition"
+          className="mb-0 h-10 rounded-xl px-4 text-sm font-medium text-muted-foreground hover:bg-muted border border-border transition"
         >
           Clear
         </button>

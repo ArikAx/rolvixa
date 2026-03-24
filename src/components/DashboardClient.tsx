@@ -3,13 +3,12 @@
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Briefcase, LayoutDashboard, FileText, Wand2,
-  BellRing, BarChart3, Settings, HelpCircle, Search,
-  Plus, Upload, ChevronRight, X, Shield, LogOut,
+  Briefcase, FileText, BellRing, BarChart3,
+  Plus, Upload, ChevronRight, X,
 } from 'lucide-react'
-import { signOut } from 'next-auth/react'
 import Link from 'next/link'
 import { Application, ApplicationFilters, ApplicationStatus, CVVersion, DashboardStats, Reminder } from '@/types'
+import AppShell from './AppShell'
 import AddCVForm from './AddCVForm'
 import AddApplicationForm from './AddApplicationForm'
 import FiltersBar from './FiltersBar'
@@ -32,22 +31,13 @@ interface DashboardClientProps {
 
 const EMPTY_FILTERS: ApplicationFilters = { search: '', workType: '', status: '', cvId: '' }
 
-const NAV_ITEMS = [
-  { label: 'Dashboard', icon: LayoutDashboard },
-  { label: 'Applications', icon: Briefcase },
-  { label: 'CV Versions', icon: FileText },
-  { label: 'Smart Import', icon: Wand2 },
-  { label: 'Reminders', icon: BellRing },
-  { label: 'Analytics', icon: BarChart3 },
-]
-
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-16">
-      <div className="w-full max-w-2xl rounded-3xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <h2 className="text-xl font-bold">{title}</h2>
-          <button onClick={onClose} className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition">
+      <div className="w-full max-w-2xl rounded-2xl border border-border bg-card shadow-card-lg">
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <h2 className="text-lg font-bold text-foreground">{title}</h2>
+          <button onClick={onClose} className="rounded-xl p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -71,10 +61,6 @@ export default function DashboardClient({
   const [showAppModal, setShowAppModal] = useState(false)
   const [showAllApps, setShowAllApps] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [activeNav, setActiveNav] = useState('Dashboard')
-  const [showUserMenu, setShowUserMenu] = useState(false)
-
   function refresh() { router.refresh() }
 
   const inProgress = useMemo(
@@ -138,14 +124,6 @@ export default function DashboardClient({
     refresh()
   }
 
-  function handleNavClick(label: string) {
-    setActiveNav(label)
-    if (label === 'Applications') { setShowAllApps(true); document.getElementById('applications')?.scrollIntoView({ behavior: 'smooth' }) }
-    if (label === 'Analytics') document.getElementById('analytics')?.scrollIntoView({ behavior: 'smooth' })
-    if (label === 'CV Versions') setShowCVModal(true)
-    if (label === 'Reminders') document.getElementById('reminders')?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   const [greeting] = useState(() => {
     const h = new Date().getHours()
     if (h < 12) return 'Good morning'
@@ -154,332 +132,217 @@ export default function DashboardClient({
   })
 
   const statsCards = [
-    {
-      title: 'Total Applications',
-      value: stats.total,
-      subtext: `+${thisWeekCount} this week`,
-      icon: Briefcase,
-      iconBg: 'bg-violet-100',
-      iconColor: 'text-violet-600',
-    },
-    {
-      title: 'In Progress',
-      value: inProgress,
-      subtext: `${stats.offers} offer${stats.offers !== 1 ? 's' : ''}`,
-      icon: BellRing,
-      iconBg: 'bg-amber-100',
-      iconColor: 'text-amber-600',
-    },
-    {
-      title: 'Interviews',
-      value: stats.interviews,
-      subtext: `${stats.rejected} rejected`,
-      icon: FileText,
-      iconBg: 'bg-blue-100',
-      iconColor: 'text-blue-600',
-    },
+    { title: 'Total Applications', value: stats.total, subtext: `+${thisWeekCount} this week` },
+    { title: 'In Progress', value: inProgress, subtext: `${stats.offers} offer${stats.offers !== 1 ? 's' : ''}` },
+    { title: 'Interviews', value: stats.interviews, subtext: `${stats.rejected} rejected` },
   ]
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] text-slate-900">
-      <div className="grid min-h-screen lg:grid-cols-[260px_1fr]">
+    <AppShell userName={userName}>
+      <div className="p-4 lg:p-8 max-w-[1400px] mx-auto">
 
-        {/* ── Sidebar ── */}
-        <aside className="flex flex-col border-r border-slate-200 bg-white/70 px-5 py-6">
-          <div className="mb-8 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 text-white font-bold">✓</div>
-            <span className="text-xl font-bold tracking-tight">ApplyTrack</span>
+        {/* Greeting */}
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">{greeting}, {userName} 👋</h1>
+            <p className="text-sm text-muted-foreground mt-1">Here&apos;s an overview of your job search</p>
           </div>
+          <span className="hidden lg:block text-sm text-muted-foreground">
+            {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          </span>
+        </div>
 
-          <nav className="space-y-1">
-            {NAV_ITEMS.map(({ label, icon: Icon }) => (
-              <button
-                key={label}
-                onClick={() => handleNavClick(label)}
-                className={`flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-sm font-medium transition ${
-                  activeNav === label ? 'bg-violet-100 text-violet-700' : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </button>
-            ))}
-          </nav>
+        {/* Stats */}
+        <div className="grid gap-4 grid-cols-2 lg:grid-cols-3 mb-6">
+          {statsCards.map(({ title, value, subtext }) => (
+            <div key={title} className="bg-card rounded-2xl border border-border shadow-card p-5">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{title}</p>
+              <p className="text-3xl font-bold text-foreground mt-1">{value}</p>
+              <p className="text-xs text-muted-foreground mt-1">{subtext}</p>
+            </div>
+          ))}
+        </div>
 
-          <div className="mt-auto pt-6">
-            {/* User menu popup — slides in above profile card */}
-            {showUserMenu && (
-              <div className="mb-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
-                <button className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
-                  <Settings className="h-4 w-4" />
-                  Settings
-                </button>
-                <Link href="/account/security" className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
-                  <Shield className="h-4 w-4" />
-                  Security
-                </Link>
-                <button className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
-                  <HelpCircle className="h-4 w-4" />
-                  Help &amp; Feedback
-                </button>
-                <div className="mx-3 border-t border-slate-100" />
-                <button
-                  onClick={() => signOut({ callbackUrl: '/login' })}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-red-500 hover:bg-red-50 transition"
+        <div className="flex flex-col lg:flex-row gap-5">
+
+          {/* ── Center column ── */}
+          <div className="flex-1 min-w-0 space-y-5">
+
+            {/* Recent Applications */}
+            <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <Briefcase className="h-4 w-4 text-primary" />
+                  <h2 className="text-base font-semibold text-foreground">
+                    {showAllApps ? 'All Applications' : 'Recent Applications'}
+                  </h2>
+                </div>
+                <Link
+                  href="/applications"
+                  className="text-xs font-medium text-primary hover:opacity-80 transition flex items-center gap-1"
                 >
-                  <LogOut className="h-4 w-4" />
-                  Sign out
-                </button>
+                  View all <ChevronRight className="h-3 w-3" />
+                </Link>
               </div>
-            )}
 
-            {/* Profile card — click to toggle */}
-            <button
-              onClick={() => setShowUserMenu(v => !v)}
-              className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 hover:bg-slate-50 transition"
-            >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-400 to-blue-400 text-sm font-bold text-white">
-                {userName.charAt(0).toUpperCase()}
-              </div>
-              <div className="min-w-0 flex-1 text-left">
-                <p className="truncate text-sm font-semibold">{userName}</p>
-              </div>
-              <ChevronRight className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${showUserMenu ? '-rotate-90' : 'rotate-90'}`} />
-            </button>
-          </div>
-        </aside>
-
-        {/* ── Main ── */}
-        <main className="overflow-y-auto p-6 lg:p-8">
-
-          {/* Top bar */}
-          <div className="mb-8 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">{greeting}, {userName} 👋</h1>
-              <p className="mt-1 text-slate-500">Here&apos;s an overview of your job search</p>
-            </div>
-            <div className="flex flex-wrap gap-3 sm:items-center">
-              <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
-                <Search className="h-4 w-4 shrink-0 text-slate-400" />
-                <input
-                  placeholder="Search applications..."
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value)
-                    setFilters(f => ({ ...f, search: e.target.value }))
-                    if (e.target.value) setShowAllApps(true)
-                  }}
-                  className="w-44 bg-transparent text-sm outline-none placeholder:text-slate-400"
-                />
-              </div>
-              <button
-                onClick={() => setShowAppModal(true)}
-                className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md hover:opacity-90 transition"
-              >
-                <Plus className="h-4 w-4" />
-                Add Application
-              </button>
-            </div>
-          </div>
-
-          <div className="grid gap-6 xl:grid-cols-[1fr_310px]">
-
-            {/* ── Center column ── */}
-            <div className="space-y-6">
-
-              {/* Stats */}
-              <div className="grid gap-4 md:grid-cols-3">
-                {statsCards.map(({ title, value, subtext, icon: Icon, iconBg, iconColor }) => (
-                  <div key={title} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-slate-500">{title}</p>
-                        <p className="mt-2 text-4xl font-bold">{value}</p>
-                        <p className="mt-1 text-sm text-slate-500">{subtext}</p>
+              {initialApplications.length === 0 ? (
+                <p className="py-12 text-center text-sm text-muted-foreground">No applications yet. Add your first one!</p>
+              ) : (
+                <>
+                  {/* Desktop table */}
+                  <div className="hidden lg:block overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-border bg-muted/30">
+                          {['Position', 'Company', 'Status', 'Applied', ''].map(h => (
+                            <th key={h} className="text-left text-xs font-semibold text-muted-foreground px-5 py-3 uppercase tracking-wide">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {initialApplications.slice(0, 6).map((app) => (
+                          <tr
+                            key={app.id}
+                            className="cursor-pointer border-b border-border last:border-0 hover:bg-muted/20 transition-colors"
+                            onClick={() => setEditingApp(app)}
+                          >
+                            <td className="px-5 py-[18px] text-sm font-semibold text-foreground">{app.jobTitle}</td>
+                            <td className="px-5 py-[18px] text-sm text-muted-foreground">
+                              {app.jobLink ? (
+                                <a href={app.jobLink} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="hover:text-primary hover:underline">
+                                  {app.companyName}
+                                </a>
+                              ) : app.companyName}
+                            </td>
+                            <td className="px-5 py-[18px]"><StatusBadge status={app.status} /></td>
+                            <td className="px-5 py-[18px] text-sm text-muted-foreground">{fmtDate(app.applicationDate ?? app.createdAt)}</td>
+                            <td className="px-5 py-[18px] text-right"><ChevronRight className="inline h-4 w-4 text-muted-foreground" /></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {/* Mobile cards */}
+                  <div className="lg:hidden divide-y divide-border">
+                    {initialApplications.slice(0, 6).map((app) => (
+                      <div key={app.id} className="px-4 py-4 hover:bg-muted/20 transition-colors cursor-pointer" onClick={() => setEditingApp(app)}>
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <p className="text-sm font-semibold text-foreground leading-tight">{app.jobTitle}</p>
+                          <StatusBadge status={app.status} />
+                        </div>
+                        <p className="text-sm text-muted-foreground">{app.companyName}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{fmtDate(app.applicationDate ?? app.createdAt)}</p>
                       </div>
-                      <div className={`rounded-2xl p-2.5 ${iconBg}`}>
-                        <Icon className={`h-5 w-5 ${iconColor}`} />
-                      </div>
-                    </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Pipeline */}
+            <div className="bg-card rounded-2xl border border-border shadow-card p-5">
+              <h2 className="text-base font-semibold text-foreground mb-4">Application Pipeline</h2>
+              <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
+                {Object.entries(pipelineStages).map(([stage, count]) => (
+                  <div key={stage} className="rounded-xl bg-muted/50 p-4 text-center">
+                    <p className="text-3xl font-bold text-foreground">{count}</p>
+                    <p className="mt-1 text-xs font-medium text-muted-foreground">{stage}</p>
                   </div>
                 ))}
               </div>
+            </div>
 
-              {/* Applications */}
-              <div id="applications" className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="mb-5 flex items-center justify-between">
-                  <h2 className="text-xl font-bold">
-                    {showAllApps ? 'All Applications' : 'Recent Applications'}
-                  </h2>
-                  <button
-                    onClick={() => setShowAllApps(v => !v)}
-                    className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50 transition"
-                  >
-                    {showAllApps ? 'Show less' : 'View all'}
-                  </button>
-                </div>
+            {/* Analytics */}
+            <AnalyticsSection applications={initialApplications} />
+          </div>
 
-                {!showAllApps ? (
-                  initialApplications.length === 0 ? (
-                    <p className="py-10 text-center text-sm text-slate-400">No applications yet. Add your first one!</p>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="min-w-full text-left">
-                        <thead>
-                          <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                            <th className="pb-3">Position</th>
-                            <th className="pb-3">Company</th>
-                            <th className="pb-3">Status</th>
-                            <th className="pb-3">Applied</th>
-                            <th className="pb-3" />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {initialApplications.slice(0, 6).map((app) => (
-                            <tr
-                              key={app.id}
-                              className="cursor-pointer border-b border-slate-100 last:border-b-0 hover:bg-slate-50"
-                              onClick={() => setEditingApp(app)}
-                            >
-                              <td className="py-3 pr-4 text-sm font-medium">{app.jobTitle}</td>
-                              <td className="py-3 pr-4 text-sm text-slate-600">
-                                {app.jobLink ? (
-                                  <a href={app.jobLink} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="hover:text-indigo-600 hover:underline">
-                                    {app.companyName}
-                                  </a>
-                                ) : app.companyName}
-                              </td>
-                              <td className="py-3 pr-4">
-                                <StatusBadge status={app.status} />
-                              </td>
-                              <td className="py-3 pr-4 text-sm text-slate-500">
-                                {fmtDate(app.applicationDate ?? app.createdAt)}
-                              </td>
-                              <td className="py-3 text-right text-slate-400">
-                                <ChevronRight className="inline h-4 w-4" />
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )
-                ) : (
-                  <div className="space-y-4">
-                    <FiltersBar
-                      filters={filters}
-                      onChange={setFilters}
-                      cvs={initialCVs}
-                      onClear={() => { setFilters(EMPTY_FILTERS); setSearchQuery('') }}
-                    />
-                    {deletingId && <p className="text-xs text-slate-400">Deleting…</p>}
-                    <ApplicationsTable
-                      applications={filtered}
-                      onStatusChange={handleStatusChange}
-                      onEdit={setEditingApp}
-                      onDelete={handleDelete}
-                    />
-                  </div>
-                )}
+          {/* ── Right sidebar ── */}
+          <div className="lg:w-[280px] flex flex-col gap-5">
+
+            {/* Reminders */}
+            <div className="bg-card rounded-2xl border border-border shadow-card p-5">
+              <div className="flex items-center gap-2 mb-4">
+                <BellRing className="h-4 w-4 text-primary" />
+                <h3 className="text-sm font-semibold text-foreground">Upcoming Reminders</h3>
+                <Link href="/reminders" className="ml-auto text-xs font-medium text-primary hover:opacity-80">View all</Link>
               </div>
-
-              {/* Pipeline */}
-              <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-5 text-xl font-bold">Application Pipeline</h2>
-                <div className="grid gap-3 sm:grid-cols-4">
-                  {Object.entries(pipelineStages).map(([stage, count]) => (
-                    <div key={stage} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center">
-                      <p className="text-3xl font-bold text-slate-800">{count}</p>
-                      <p className="mt-1 text-sm font-medium text-slate-500">{stage}</p>
+              {reminders.length === 0 ? (
+                <p className="py-4 text-center text-sm text-muted-foreground">No upcoming reminders</p>
+              ) : (
+                <div className="space-y-3">
+                  {reminders.slice(0, 3).map((r) => (
+                    <div key={r.id} className="flex items-start gap-3">
+                      <div className="w-2 h-2 rounded-full bg-primary mt-1.5 flex-shrink-0" />
+                      <div>
+                        <p className="text-sm font-medium text-foreground leading-tight">{r.title}</p>
+                        <p className="text-xs text-primary mt-0.5">{fmtDate(r.dueDate)}</p>
+                      </div>
                     </div>
                   ))}
                 </div>
-              </div>
-
-              {/* Analytics */}
-              <div id="analytics">
-                <AnalyticsSection applications={initialApplications} />
-              </div>
+              )}
             </div>
 
-            {/* ── Right sidebar ── */}
-            <div className="space-y-6">
-
-              {/* Reminders */}
-              <div id="reminders" className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="mb-4 flex items-center justify-between">
-                  <h3 className="text-lg font-bold">Upcoming Reminders</h3>
-                  <span className="text-sm font-medium text-violet-600">View all</span>
-                </div>
-                {reminders.length === 0 ? (
-                  <p className="py-4 text-center text-sm text-slate-400">No upcoming reminders</p>
-                ) : (
-                  <div className="space-y-3">
-                    {reminders.slice(0, 3).map((r) => (
-                      <div key={r.id} className="rounded-2xl border border-slate-100 p-4">
-                        <p className="text-sm font-semibold">{r.title}</p>
-                        <p className="mt-1 text-xs text-slate-400">
-                          {fmtDate(r.dueDate)}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Quick Actions */}
-              <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h3 className="mb-4 text-lg font-bold">Quick Actions</h3>
-                <div className="space-y-2">
-                  {[
-                    { label: 'Add Application', icon: Plus, action: () => setShowAppModal(true) },
-                    { label: 'Upload New CV', icon: Upload, action: () => setShowCVModal(true) },
-                    { label: 'Smart Import', icon: Wand2, action: () => {} },
-                    { label: 'View Analytics', icon: BarChart3, action: () => document.getElementById('analytics')?.scrollIntoView({ behavior: 'smooth' }) },
-                  ].map(({ label, icon: Icon, action }) => (
+            {/* Quick Actions */}
+            <div className="bg-card rounded-2xl border border-border shadow-card p-5">
+              <h3 className="text-sm font-semibold text-foreground mb-3">Quick Actions</h3>
+              <div className="space-y-2">
+                {[
+                  { label: 'Add Application', icon: Plus, action: () => setShowAppModal(true) },
+                  { label: 'Upload New CV', icon: Upload, action: () => setShowCVModal(true) },
+{ label: 'View Analytics', icon: BarChart3, href: '/analytics' },
+                ].map(({ label, icon: Icon, action, href }) => (
+                  href ? (
+                    <Link
+                      key={label}
+                      href={href}
+                      className="flex w-full items-center gap-3 rounded-xl bg-muted/50 px-4 py-3 text-left transition hover:bg-accent"
+                    >
+                      <Icon className="h-4 w-4 text-primary" />
+                      <span className="text-sm font-medium text-foreground">{label}</span>
+                      <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground" />
+                    </Link>
+                  ) : (
                     <button
                       key={label}
                       onClick={action}
-                      className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left transition hover:bg-slate-100"
+                      className="flex w-full items-center gap-3 rounded-xl bg-muted/50 px-4 py-3 text-left transition hover:bg-accent"
                     >
-                      <div className="flex items-center gap-3">
-                        <Icon className="h-4 w-4 text-violet-600" />
-                        <span className="text-sm font-medium">{label}</span>
-                      </div>
-                      <ChevronRight className="h-4 w-4 text-slate-400" />
+                      <Icon className="h-4 w-4 text-primary" />
+                      <span className="text-sm font-medium text-foreground">{label}</span>
+                      <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground" />
                     </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Recent CVs */}
-              <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="mb-4 flex items-center justify-between">
-                  <h3 className="text-lg font-bold">Recent CVs</h3>
-                  <button onClick={() => setShowCVModal(true)} className="text-sm font-medium text-violet-600">
-                    Manage
-                  </button>
-                </div>
-                {initialCVs.length === 0 ? (
-                  <p className="py-4 text-center text-sm text-slate-400">No CVs uploaded yet</p>
-                ) : (
-                  <div className="space-y-3">
-                    {initialCVs.slice(0, 3).map((cv) => (
-                      <div key={cv.id} className="rounded-2xl border border-slate-100 p-4">
-                        <p className="text-sm font-semibold">{cv.name}</p>
-                        {cv.targetRole && <p className="mt-0.5 text-xs text-slate-500">{cv.targetRole}</p>}
-                        <p className="mt-1 text-xs text-slate-400">{fmtDate(cv.createdAt)}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                  )
+                ))}
               </div>
             </div>
+
+            {/* Recent CVs */}
+            <div className="bg-card rounded-2xl border border-border shadow-card p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <FileText className="h-4 w-4 text-primary" />
+                <h3 className="text-sm font-semibold text-foreground">Recent CVs</h3>
+                <Link href="/cvs" className="ml-auto text-xs font-medium text-primary hover:opacity-80">Manage</Link>
+              </div>
+              {initialCVs.length === 0 ? (
+                <p className="py-4 text-center text-sm text-muted-foreground">No CVs uploaded yet</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {initialCVs.slice(0, 3).map((cv) => (
+                    <div key={cv.id}>
+                      <p className="text-sm font-medium text-foreground leading-tight">{cv.name}</p>
+                      {cv.targetRole && <p className="text-xs text-muted-foreground">{cv.targetRole}</p>}
+                      <p className="text-xs text-muted-foreground">{fmtDate(cv.createdAt)}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-        </main>
+        </div>
       </div>
 
-      {/* ── Modals ── */}
+      {/* Modals */}
       {showAppModal && (
         <Modal title="Add Application" onClose={() => setShowAppModal(false)}>
           <AddApplicationForm
@@ -494,17 +357,17 @@ export default function DashboardClient({
           <div className="space-y-6">
             <AddCVForm onCreated={() => refresh()} />
             {initialCVs.length > 0 && (
-              <div className="space-y-2 border-t border-slate-200 pt-4">
-                <h4 className="text-sm font-semibold text-slate-700">Your CVs</h4>
+              <div className="space-y-2 border-t border-border pt-4">
+                <h4 className="text-sm font-semibold text-foreground">Your CVs</h4>
                 {initialCVs.map((cv) => (
-                  <div key={cv.id} className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
+                  <div key={cv.id} className="flex items-center justify-between rounded-xl border border-border px-4 py-3">
                     <div>
-                      <p className="text-sm font-medium">{cv.name}</p>
-                      {cv.targetRole && <p className="text-xs text-slate-500">{cv.targetRole}</p>}
+                      <p className="text-sm font-medium text-foreground">{cv.name}</p>
+                      {cv.targetRole && <p className="text-xs text-muted-foreground">{cv.targetRole}</p>}
                     </div>
                     <button
                       onClick={() => handleDeleteCV(cv.id)}
-                      className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-500 hover:bg-red-50 transition"
+                      className="rounded-lg border border-destructive/30 px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10 transition"
                     >
                       Delete
                     </button>
@@ -522,6 +385,7 @@ export default function DashboardClient({
         onClose={() => setEditingApp(null)}
         onSaved={refresh}
       />
-    </div>
+
+    </AppShell>
   )
 }

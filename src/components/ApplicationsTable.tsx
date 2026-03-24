@@ -28,10 +28,10 @@ export default function ApplicationsTable({
 }: ApplicationsTableProps) {
   if (applications.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white py-16 text-center">
+      <div className="rounded-2xl border border-dashed border-border bg-card py-16 text-center">
         <p className="text-2xl">📭</p>
-        <p className="mt-3 text-base font-medium text-slate-700">No applications yet</p>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-3 text-base font-medium text-foreground">No applications yet</p>
+        <p className="mt-1 text-sm text-muted-foreground">
           Add your first application above to get started.
         </p>
       </div>
@@ -39,64 +39,49 @@ export default function ApplicationsTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-left">
-              <th className="px-4 py-3 font-semibold text-slate-600">Company</th>
-              <th className="px-4 py-3 font-semibold text-slate-600">Job Title</th>
-              <th className="hidden px-4 py-3 font-semibold text-slate-600 sm:table-cell">
-                Work Type
-              </th>
-              <th className="hidden px-4 py-3 font-semibold text-slate-600 md:table-cell">
-                CV
-              </th>
-              <th className="hidden px-4 py-3 font-semibold text-slate-600 lg:table-cell">
-                Date
-              </th>
-              <th className="px-4 py-3 font-semibold text-slate-600">Status</th>
-              <th className="px-4 py-3 font-semibold text-slate-600 text-right">
-                Actions
-              </th>
+            <tr className="border-b border-border bg-muted/30 text-left">
+              <th className="px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide text-xs">Company</th>
+              <th className="px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide text-xs">Job Title</th>
+              <th className="hidden px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide text-xs sm:table-cell">Work Type</th>
+              <th className="hidden px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide text-xs md:table-cell">CV</th>
+              <th className="hidden px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide text-xs lg:table-cell">Date</th>
+              <th className="px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide text-xs">Status</th>
+              <th className="px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide text-xs text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {applications.map((app) => (
-              <tr
-                key={app.id}
-                className="group transition hover:bg-slate-50/70"
-              >
-                <td className="px-4 py-3">
+              <tr key={app.id} className="transition hover:bg-muted/20">
+                <td className="px-4 py-3.5">
                   <Link
                     href={`/applications/${app.id}`}
-                    className="font-medium text-indigo-600 hover:text-indigo-800 hover:underline"
+                    className="font-semibold text-foreground hover:text-primary hover:underline transition"
                   >
                     {app.companyName}
                   </Link>
                 </td>
-                <td className="px-4 py-3 text-slate-700">{app.jobTitle}</td>
-                <td className="hidden px-4 py-3 text-slate-500 sm:table-cell">
-                  {app.workType}
-                </td>
-                <td className="hidden px-4 py-3 md:table-cell">
+                <td className="px-4 py-3.5 text-foreground">{app.jobTitle}</td>
+                <td className="hidden px-4 py-3.5 text-muted-foreground sm:table-cell">{app.workType}</td>
+                <td className="hidden px-4 py-3.5 md:table-cell">
                   {app.cv ? (
-                    <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                    <span className="inline-flex items-center rounded-lg bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                       {app.cv.name}
                     </span>
                   ) : (
-                    <span className="text-slate-300">—</span>
+                    <span className="text-muted-foreground/40">—</span>
                   )}
                 </td>
-                <td className="hidden px-4 py-3 text-slate-500 lg:table-cell">
+                <td className="hidden px-4 py-3.5 text-muted-foreground lg:table-cell">
                   {formatDate(app.applicationDate)}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-3.5">
                   <select
                     value={app.status}
-                    onChange={(e) =>
-                      onStatusChange(app.id, e.target.value as ApplicationStatus)
-                    }
+                    onChange={(e) => onStatusChange(app.id, e.target.value as ApplicationStatus)}
                     className="cursor-pointer rounded-lg border-none bg-transparent p-0 text-xs font-medium focus:outline-none focus:ring-0"
                     aria-label="Change status"
                   >
@@ -104,24 +89,23 @@ export default function ApplicationsTable({
                       <option key={s} value={s}>{s}</option>
                     ))}
                   </select>
-                  {/* Visual badge (not interactive) */}
                   <div className="pointer-events-none mt-0.5">
                     <StatusBadge status={app.status} />
                   </div>
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-3.5 text-right">
                   <div className="flex items-center justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => onEdit(app)}
-                      className="rounded-md px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200 transition"
+                      className="rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground border border-border transition"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => onDelete(app)}
-                      className="rounded-md px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-800 border border-red-200 transition"
+                      className="rounded-lg px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10 border border-destructive/30 transition"
                     >
                       Delete
                     </button>
@@ -132,7 +116,7 @@ export default function ApplicationsTable({
           </tbody>
         </table>
       </div>
-      <div className="border-t border-slate-100 bg-slate-50 px-4 py-2 text-xs text-slate-400">
+      <div className="border-t border-border bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
         {applications.length} {applications.length === 1 ? 'entry' : 'entries'}
       </div>
     </div>

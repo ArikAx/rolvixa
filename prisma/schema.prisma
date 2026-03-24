@@ -29,6 +29,7 @@ model User {
   securityEvents     SecurityEvent[]
   mfaConfig          MfaConfig?
   smartImports       SmartImport[]
+  geminiApiKey       String?
 
   @@index([email])
 }

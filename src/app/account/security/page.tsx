@@ -1,8 +1,10 @@
 import { redirect } from 'next/navigation'
 import { auth } from '@/auth'
-import SecuritySettingsClient from './SecuritySettingsClient'
 import { prisma } from '@/lib/prisma'
+import AppShell from '@/components/AppShell'
+import SecuritySettingsClient from './SecuritySettingsClient'
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = prisma as any
 export const dynamic = 'force-dynamic'
 
@@ -15,13 +17,20 @@ export default async function SecurityPage() {
     select: { enabled: true },
   })
 
+  const userName = session.user.name?.split(' ')[0] ?? 'there'
+
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-bold text-slate-900 mb-6">Security settings</h1>
-      <SecuritySettingsClient
-        mfaEnabled={mfaConfig?.enabled ?? false}
-        emailVerified={session.user.emailVerified != null}
-      />
-    </div>
+    <AppShell userName={userName}>
+      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-foreground">Security Settings</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Manage your account security</p>
+        </div>
+        <SecuritySettingsClient
+          mfaEnabled={mfaConfig?.enabled ?? false}
+          emailVerified={session.user.emailVerified != null}
+        />
+      </div>
+    </AppShell>
   )
 }

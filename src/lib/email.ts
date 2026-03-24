@@ -38,6 +38,17 @@ export async function sendPasswordResetEmail(email: string, token: string): Prom
   )
 }
 
+export async function sendFeedbackEmail(name: string, email: string, message: string): Promise<void> {
+  await sendEmail(
+    'arikax.com@gmail.com',
+    `Feedback from ${name} — Job Tracker`,
+    `<p><strong>Name:</strong> ${name}</p>
+     <p><strong>Email:</strong> ${email}</p>
+     <p><strong>Message:</strong></p>
+     <p style="white-space:pre-wrap">${message}</p>`
+  )
+}
+
 export async function sendEmailAlreadyRegistered(email: string): Promise<void> {
   const loginUrl = `${APP_URL}/login`
   await sendEmail(

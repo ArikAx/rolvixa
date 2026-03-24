@@ -58,84 +58,83 @@ function RegisterForm() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-sm text-center">
-          <div className="card card-body space-y-3">
-            <div className="text-4xl">✉️</div>
-            <h2 className="text-lg font-semibold text-slate-900">Check your email</h2>
-            <p className="text-sm text-slate-500">
-              If this email address isn&apos;t already registered, you&apos;ll receive a verification link shortly.
-            </p>
-            <Link href="/login" className="btn-primary w-full justify-center">
-              Go to sign in
-            </Link>
-          </div>
+      <div className="min-h-screen gradient-hero flex flex-col items-center justify-center px-4 py-12">
+        <Link href="/" className="mb-8 text-2xl font-bold text-foreground">
+          Apply<span className="text-gradient">Track</span>
+        </Link>
+        <div className="w-full max-w-[420px] bg-card rounded-3xl p-8 shadow-card-lg border border-border text-center space-y-4">
+          <div className="text-4xl">✉️</div>
+          <h2 className="text-lg font-semibold text-foreground">Check your email</h2>
+          <p className="text-sm text-muted-foreground">
+            If this email address isn&apos;t already registered, you&apos;ll receive a verification link shortly.
+          </p>
+          <Link href="/login" className="btn-primary w-full justify-center">
+            Go to sign in
+          </Link>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Create account</h1>
-          <p className="mt-1 text-sm text-slate-500">Job Application Tracker</p>
+    <div className="min-h-screen gradient-hero flex flex-col items-center justify-center px-4 py-12">
+      <Link href="/" className="mb-8 text-2xl font-bold text-foreground">
+        Apply<span className="text-gradient">Track</span>
+      </Link>
+      <div className="w-full max-w-[420px] bg-card rounded-3xl p-8 shadow-card-lg border border-border">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-foreground">Create account</h1>
+          <p className="text-sm text-muted-foreground mt-2">Start tracking your job search today.</p>
         </div>
-
-        <div className="card">
-          <div className="card-body">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="name" className="form-label">Name</label>
-                <input
-                  id="name" type="text" autoComplete="name" required
-                  value={name} onChange={(e) => setName(e.target.value)}
-                  className="input-field" placeholder="Jane Smith"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="email" className="form-label">Email</label>
-                <input
-                  id="email" type="email" autoComplete="email" required
-                  value={email} onChange={(e) => setEmail(e.target.value)}
-                  className="input-field" placeholder="you@example.com"
-                />
-              </div>
-
-              <div>
-                <PasswordInput
-                  id="password" label="Password" autoComplete="new-password" required
-                  value={password} onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 8 characters"
-                />
-                <PasswordStrength password={password} />
-                <p className="mt-1 text-xs text-slate-400">
-                  Use a passphrase — long and easy to remember is stronger than short and complex.
-                </p>
-              </div>
-
-              <PasswordInput
-                id="confirmPassword" label="Confirm password" autoComplete="new-password" required
-                value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Repeat your password"
-              />
-
-              {error && <p className="form-error">{error}</p>}
-
-              <button type="submit" disabled={loading || password.length < 8} className="btn-primary w-full justify-center">
-                {loading ? 'Creating account…' : 'Create account'}
-              </button>
-            </form>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="name" className="form-label">Name</label>
+            <input
+              id="name" type="text" autoComplete="name" required
+              value={name} onChange={(e) => setName(e.target.value)}
+              className="input-field" placeholder="Jane Smith"
+            />
           </div>
-        </div>
 
-        <p className="mt-4 text-center text-sm text-slate-500">
-          Already have an account?{' '}
-          <Link href="/login" className="font-medium text-indigo-600 hover:text-indigo-800">Sign in</Link>
-        </p>
+          <div>
+            <label htmlFor="email" className="form-label">Email</label>
+            <input
+              id="email" type="email" autoComplete="email" required
+              value={email} onChange={(e) => setEmail(e.target.value)}
+              className="input-field" placeholder="you@example.com"
+            />
+          </div>
+
+          <div>
+            <PasswordInput
+              id="password" label="Password" autoComplete="new-password" required
+              value={password} onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 8 characters"
+            />
+            <PasswordStrength password={password} />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Use a passphrase — long and easy to remember is stronger than short and complex.
+            </p>
+          </div>
+
+          <PasswordInput
+            id="confirmPassword" label="Confirm password" autoComplete="new-password" required
+            value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Repeat your password"
+          />
+
+          {error && <p className="form-error">{error}</p>}
+
+          <button type="submit" disabled={loading || password.length < 8} className="btn-primary w-full justify-center">
+            {loading ? 'Creating account…' : 'Create account'}
+          </button>
+        </form>
       </div>
+
+      <p className="mt-5 text-center text-sm text-muted-foreground">
+        Already have an account?{' '}
+        <Link href="/login" className="font-medium text-primary hover:underline">Sign in</Link>
+      </p>
     </div>
   )
 }

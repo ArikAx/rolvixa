@@ -73,8 +73,8 @@ function LoginForm() {
         {loading ? 'Signing in…' : 'Sign in'}
       </button>
 
-      <p className="text-center text-xs text-slate-500">
-        <Link href="/forgot-password" className="text-indigo-600 hover:text-indigo-800">
+      <p className="text-center text-xs text-muted-foreground">
+        <Link href="/forgot-password" className="text-primary hover:underline">
           Forgot password?
         </Link>
       </p>
@@ -84,26 +84,25 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Sign in</h1>
-          <p className="mt-1 text-sm text-slate-500">Job Application Tracker</p>
+    <div className="min-h-screen gradient-hero flex flex-col items-center justify-center px-4 py-12">
+      <Link href="/" className="mb-8 text-2xl font-bold text-foreground">
+        Apply<span className="text-gradient">Track</span>
+      </Link>
+      <div className="w-full max-w-[420px] bg-card rounded-[24px] p-8 shadow-card-lg border border-border">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-foreground">Sign in</h1>
+          <p className="text-sm text-muted-foreground mt-2">Welcome back! Good to see you again.</p>
         </div>
-        <div className="card">
-          <div className="card-body">
-            <Suspense fallback={null}>
-              <LoginForm />
-            </Suspense>
-          </div>
-        </div>
-        <p className="mt-4 text-center text-sm text-slate-500">
-          Don&apos;t have an account?{' '}
-          <Link href="/register" className="font-medium text-indigo-600 hover:text-indigo-800">
-            Create one
-          </Link>
-        </p>
+        <Suspense fallback={null}>
+          <LoginForm />
+        </Suspense>
       </div>
+      <p className="mt-5 text-center text-sm text-muted-foreground">
+        Don&apos;t have an account?{' '}
+        <Link href="/register" className="font-medium text-primary hover:underline">
+          Create one
+        </Link>
+      </p>
     </div>
   )
 }

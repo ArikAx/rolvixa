@@ -137,14 +137,14 @@ export default function EditApplicationModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card border border-border shadow-card-lg">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-          <h2 className="text-lg font-semibold text-slate-900">Edit Application</h2>
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <h2 className="text-lg font-semibold text-foreground">Edit Application</h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+            className="rounded-xl p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition"
           >
             <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path
@@ -159,7 +159,7 @@ export default function EditApplicationModal({
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
           {serverError && (
-            <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+            <div className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive border border-destructive/20">
               {serverError}
             </div>
           )}
@@ -167,7 +167,7 @@ export default function EditApplicationModal({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="form-label">
-                Company <span className="text-red-500">*</span>
+                Company <span className="text-destructive">*</span>
               </label>
               <input
                 type="text"
@@ -180,7 +180,7 @@ export default function EditApplicationModal({
 
             <div>
               <label className="form-label">
-                Job Title <span className="text-red-500">*</span>
+                Job Title <span className="text-destructive">*</span>
               </label>
               <input
                 type="text"
@@ -193,7 +193,7 @@ export default function EditApplicationModal({
 
             <div>
               <label className="form-label">
-                Work Type <span className="text-red-500">*</span>
+                Work Type <span className="text-destructive">*</span>
               </label>
               <select
                 value={form.workType}
@@ -256,7 +256,7 @@ export default function EditApplicationModal({
                   href={form.jobLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mb-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 hover:underline"
+                  className="mb-1 text-xs font-medium text-primary hover:opacity-80 hover:underline"
                 >
                   Open ↗
                 </a>
@@ -309,7 +309,7 @@ export default function EditApplicationModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+              className="rounded-xl border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted transition"
             >
               Cancel
             </button>

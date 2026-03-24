@@ -20,25 +20,34 @@ const STATUS_LABELS: Record<string, string> = {
 interface AddApplicationFormProps {
   cvs: CVVersion[]
   onCreated: () => void
+  prefill?: Partial<ExtractedJobData>
 }
 
 interface FieldError {
   [key: string]: string
 }
 
-export default function AddApplicationForm({ cvs, onCreated }: AddApplicationFormProps) {
+function buildInitialNotes(data: Partial<ExtractedJobData>): string {
+  const parts: string[] = []
+  if (data.location) parts.push(`Location: ${data.location}`)
+  if (data.salary) parts.push(`Salary: ${data.salary}`)
+  if (data.description) parts.push(`\n--- Job Description ---\n${data.description.slice(0, 2000)}`)
+  return parts.join('\n')
+}
+
+export default function AddApplicationForm({ cvs, onCreated, prefill }: AddApplicationFormProps) {
   const [form, setForm] = useState({
-    companyName: '',
-    jobTitle: '',
-    workType: '',
+    companyName: prefill?.companyName ?? '',
+    jobTitle: prefill?.jobTitle ?? '',
+    workType: prefill?.workType ?? '',
     cvId: '',
     applicationDate: '',
     status: 'NEW',
     customStatus: '',
-    jobLink: '',
+    jobLink: prefill?.jobLink ?? '',
     contactName: '',
     contactEmail: '',
-    notes: '',
+    notes: prefill ? buildInitialNotes(prefill) : '',
   })
   const [errors, setErrors] = useState<FieldError>({})
   const [serverError, setServerError] = useState('')
