@@ -70,7 +70,7 @@ export default function VerifyEmailPage() {
   return (
     <div className="min-h-screen gradient-hero flex flex-col items-center justify-center px-4 py-12">
       <Link href="/" className="mb-8 text-2xl font-bold text-foreground">
-        Apply<span className="text-gradient">Track</span>
+        Rol<span className="text-gradient">vixa</span>
       </Link>
       <div className="w-full max-w-[420px] bg-card rounded-3xl p-8 shadow-card-lg border border-border">
         <div className="mb-6 text-center">

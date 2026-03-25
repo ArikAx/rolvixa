@@ -1,7 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { MessageSquare, ChevronDown, ChevronUp, CheckCircle2 } from 'lucide-react'
+import { MessageSquare, ChevronDown, ChevronUp, CheckCircle2, AlertCircle } from 'lucide-react'
+import TurnstileWidget from '@/components/TurnstileWidget'
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''
+
+const SUBJECT_MAX = 120
+const MESSAGE_MAX = 2000
 
 const FAQS = [
   {
@@ -30,7 +36,7 @@ const FAQS = [
   },
 ]
 
-function FaqItem({ q, a }: { q: string; a: string }) {
+function FaqItem({ q, a }: Readonly<{ q: string; a: string }>) {
   const [open, setOpen] = useState(false)
   return (
     <div className="border border-border rounded-2xl overflow-hidden">
@@ -52,31 +58,63 @@ function FaqItem({ q, a }: { q: string; a: string }) {
   )
 }
 
-export default function HelpClient() {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [message, setMessage] = useState('')
-  const [submitted, setSubmitted] = useState(false)
-  const [loading, setLoading] = useState(false)
+interface HelpClientProps {
+  readonly userEmail: string
+}
 
-  async function handleSubmit(e: React.FormEvent) {
+export default function HelpClient({ userEmail }: HelpClientProps) {
+  const [email,          setEmail]          = useState(userEmail)
+  const [subject,        setSubject]        = useState('')
+  const [message,        setMessage]        = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileKey,   setTurnstileKey]   = useState(0)
+  const [submitted,      setSubmitted]      = useState(false)
+  const [loading,        setLoading]        = useState(false)
+  const [error,          setError]          = useState<string | null>(null)
+
+  async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault()
+    setError(null)
+
+    if (TURNSTILE_SITE_KEY && process.env.NODE_ENV === 'production' && !turnstileToken) {
+      setError('Please complete the CAPTCHA verification.')
+      return
+    }
+
     setLoading(true)
     try {
-      await fetch('/api/help/feedback', {
+      const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({
+          email,
+          subject,
+          message,
+          turnstileToken: turnstileToken || 'dev-bypass',
+          website: '',
+        }),
       })
+
+      const data = await res.json() as { error?: string; success?: boolean }
+
+      if (!res.ok) {
+        setError(data.error ?? 'Something went wrong. Please try again.')
+        setTurnstileToken('')
+        setTurnstileKey(k => k + 1)
+        return
+      }
+
       setSubmitted(true)
-      setName(''); setEmail(''); setMessage('')
+      setSubject('')
+      setMessage('')
+      setTurnstileToken('')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="p-4 lg:p-8 max-w-[800px] mx-auto">
+    <div className="p-4 lg:p-8 max-w-200 mx-auto">
 
       {/* Header */}
       <div className="mb-8">
@@ -121,45 +159,95 @@ export default function HelpClient() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-foreground mb-1.5">Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={e => setName(e.target.value)}
-                    placeholder="Your name"
-                    className="w-full h-10 rounded-xl bg-background border border-border px-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/20"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-foreground mb-1.5">Email</label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full h-10 rounded-xl bg-background border border-border px-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/20"
-                  />
-                </div>
-              </div>
+
+              {/* Email */}
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Message</label>
+                <label htmlFor="fb_email" className="block text-xs font-medium text-foreground mb-1.5">Email</label>
+                <input
+                  id="fb_email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full h-10 rounded-xl bg-background border border-border px-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/20 transition"
+                />
+              </div>
+
+              {/* Subject */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label htmlFor="fb_subject" className="block text-xs font-medium text-foreground">Subject</label>
+                  <span className={`text-xs ${subject.length > SUBJECT_MAX * 0.9 ? 'text-amber-500' : 'text-muted-foreground'}`}>
+                    {subject.length}/{SUBJECT_MAX}
+                  </span>
+                </div>
+                <input
+                  id="fb_subject"
+                  type="text"
+                  required
+                  maxLength={SUBJECT_MAX}
+                  value={subject}
+                  onChange={e => setSubject(e.target.value)}
+                  placeholder="What's this about?"
+                  className="w-full h-10 rounded-xl bg-background border border-border px-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/20 transition"
+                />
+              </div>
+
+              {/* Message */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label htmlFor="fb_message" className="block text-xs font-medium text-foreground">Message</label>
+                  <span className={`text-xs ${message.length > MESSAGE_MAX * 0.9 ? 'text-amber-500' : 'text-muted-foreground'}`}>
+                    {message.length}/{MESSAGE_MAX}
+                  </span>
+                </div>
                 <textarea
+                  id="fb_message"
                   required
                   rows={5}
+                  maxLength={MESSAGE_MAX}
                   value={message}
                   onChange={e => setMessage(e.target.value)}
                   placeholder="Describe your issue or share your feedback…"
-                  className="w-full rounded-xl bg-background border border-border px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/20 resize-none"
+                  className="w-full rounded-xl bg-background border border-border px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/20 resize-none transition"
                 />
               </div>
+
+              {/* Honeypot — visually hidden, bots fill it */}
+              <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}>
+                <input
+                  id="feedback_website"
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
+              {/* Cloudflare Turnstile — production only */}
+              {TURNSTILE_SITE_KEY && process.env.NODE_ENV === 'production' && (
+                <TurnstileWidget
+                  siteKey={TURNSTILE_SITE_KEY}
+                  onSuccess={setTurnstileToken}
+                  onError={() => setTurnstileToken('')}
+                  onExpire={() => setTurnstileToken('')}
+                  resetKey={turnstileKey}
+                />
+              )}
+
+              {/* Error */}
+              {error && (
+                <div className="flex items-start gap-2 rounded-xl bg-destructive/10 border border-destructive/20 px-3 py-2.5 text-sm text-destructive">
+                  <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+
               <button
                 type="submit"
-                disabled={loading}
-                className="rounded-xl gradient-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 transition disabled:opacity-60"
+                disabled={loading || (!!TURNSTILE_SITE_KEY && process.env.NODE_ENV === 'production' && !turnstileToken)}
+                className="rounded-xl gradient-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? 'Sending…' : 'Send message'}
               </button>

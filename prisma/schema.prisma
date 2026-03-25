@@ -30,8 +30,25 @@ model User {
   mfaConfig          MfaConfig?
   smartImports       SmartImport[]
   geminiApiKey       String?
+  feedbackMessages   FeedbackMessage[]
 
   @@index([email])
+}
+
+model FeedbackMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email     String
+  subject   String
+  message   String
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([email])
+  @@index([createdAt])
 }
 
 model CVVersion {

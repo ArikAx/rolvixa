@@ -13,7 +13,7 @@ export async function GET() {
   if (!session?.user?.id) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const secret = generateSecret()
-  const otpauthUrl = generateURI({ secret, issuer: 'ApplyTrack', label: session.user.email ?? session.user.id })
+  const otpauthUrl = generateURI({ secret, issuer: 'Rolvixa', label: session.user.email ?? session.user.id })
   const qrCode = await QRCode.toDataURL(otpauthUrl)
 
   return NextResponse.json({ secret, qrCode })

@@ -11,9 +11,11 @@ export default async function HelpPage() {
 
   const userName = session.user.name?.split(' ')[0] ?? 'there'
 
+  const userEmail = session.user.email ?? ''
+
   return (
     <AppShell userName={userName}>
-      <HelpClient />
+      <HelpClient userEmail={userEmail} />
     </AppShell>
   )
 }

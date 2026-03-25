@@ -3,7 +3,7 @@ import { SessionProvider } from 'next-auth/react'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'ApplyTrack',
+  title: 'Rolvixa',
   description: 'Track your job applications, CV versions, and interview progress.',
 }
 

@@ -57,7 +57,7 @@ export default function AppShell({ userName, children }: AppShellProps) {
         {/* Logo */}
         <div className="flex h-[72px] items-center border-b border-sidebar-border px-5 flex-shrink-0">
           <span className="text-lg font-bold text-white tracking-tight">
-            Apply<span className="text-gradient">Track</span>
+            Rol<span className="text-gradient">vixa</span>
           </span>
         </div>
 
@@ -126,7 +126,7 @@ export default function AppShell({ userName, children }: AppShellProps) {
         {/* Mobile top bar */}
         <header className="lg:hidden flex items-center h-16 px-4 bg-card border-b border-border gap-3 sticky top-0 z-20">
           <span className="font-bold text-base text-foreground">
-            Apply<span className="text-gradient">Track</span>
+            Rol<span className="text-gradient">vixa</span>
           </span>
         </header>
 

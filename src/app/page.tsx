@@ -32,7 +32,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-20 bg-card/80 backdrop-blur-sm border-b border-border">
         <div className="max-w-[1200px] mx-auto px-6 lg:px-8 h-[72px] flex items-center">
           <span className="text-xl font-bold">
-            Apply<span className="text-gradient">Track</span>
+            Rol<span className="text-gradient">vixa</span>
           </span>
           <div className="ml-auto flex items-center gap-3">
             <Link
@@ -59,7 +59,7 @@ export default function LandingPage() {
             {/* Left copy */}
             <div className="flex-1 max-w-[540px] text-center lg:text-left">
               <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-4">
-                Job Search Tracker
+                Job Search Platform
               </p>
               <h1 className="text-4xl lg:text-5xl font-extrabold leading-tight text-foreground">
                 Track your job<br />
@@ -167,7 +167,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="border-t border-border py-6">
         <div className="max-w-[1200px] mx-auto px-8 flex items-center justify-between text-xs text-muted-foreground">
-          <span>Apply<strong>Track</strong> · © 2026</span>
+          <span>Rol<strong>vixa</strong> · © 2026</span>
           <Link href="/login" className="hover:text-foreground transition">Sign In</Link>
         </div>
       </footer>
