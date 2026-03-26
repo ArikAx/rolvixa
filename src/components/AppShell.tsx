@@ -36,6 +36,7 @@ const MORE_ITEMS = [
   { icon: Bell, label: 'Reminders', path: '/reminders' },
   { icon: BarChart3, label: 'Analytics', path: '/analytics' },
   { icon: Shield, label: 'Security', path: '/account/security' },
+  { icon: HelpCircle, label: 'Help & Feedback', path: '/help' },
 ]
 
 interface AppShellProps {
