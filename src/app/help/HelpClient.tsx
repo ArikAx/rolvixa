@@ -90,7 +90,7 @@ export default function HelpClient({ userEmail }: HelpClientProps) {
           email,
           subject,
           message,
-          turnstileToken: turnstileToken || 'dev-bypass',
+          turnstileToken: turnstileToken || (process.env.NODE_ENV !== 'production' ? 'dev-bypass' : ''),
           website: '',
         }),
       })
