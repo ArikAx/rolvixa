@@ -4,10 +4,10 @@ import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   Briefcase, FileText, BellRing, BarChart3,
-  Plus, Upload, ChevronRight, X,
+  Plus, Upload, ChevronRight, X, Bell,
 } from 'lucide-react'
 import Link from 'next/link'
-import { Application, ApplicationFilters, ApplicationStatus, CVVersion, DashboardStats, Reminder } from '@/types'
+import { Application, ApplicationFilters, ApplicationStatus, CVVersion, DashboardStats, Reminder, ReminderType } from '@/types'
 import AppShell from './AppShell'
 import AddCVForm from './AddCVForm'
 import AddApplicationForm from './AddApplicationForm'
@@ -16,6 +16,8 @@ import ApplicationsTable from './ApplicationsTable'
 import EditApplicationModal from './EditApplicationModal'
 import AnalyticsSection from './AnalyticsSection'
 import StatusBadge from './StatusBadge'
+import AddReminderModal from './AddReminderModal'
+import { getPresetsForStatus, buildPresetDueAt, buildPresetTitle, ReminderPreset } from '@/lib/reminderPresets'
 
 function fmtDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -30,6 +32,14 @@ interface DashboardClientProps {
 }
 
 const EMPTY_FILTERS: ApplicationFilters = { search: '', workType: '', status: '', cvId: '' }
+
+interface ReminderTemplate { title: string; type: ReminderType; dueAt: string }
+interface Suggestion {
+  appId: string
+  companyName: string
+  newStatus: string
+  presets: ReminderPreset[]
+}
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
@@ -61,6 +71,10 @@ export default function DashboardClient({
   const [showAppModal, setShowAppModal] = useState(false)
   const [showAllApps, setShowAllApps] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [reminderApp, setReminderApp] = useState<{ id: string; companyName: string; status: string } | null>(null)
+  const [reminderTemplate, setReminderTemplate] = useState<ReminderTemplate | undefined>(undefined)
+  const [suggestion, setSuggestion] = useState<Suggestion | null>(null)
+  const [applyingPreset, setApplyingPreset] = useState<string | null>(null)
   function refresh() { router.refresh() }
 
   const inProgress = useMemo(
@@ -105,6 +119,49 @@ export default function DashboardClient({
       body: JSON.stringify({ status }),
     })
     refresh()
+
+    const presets = getPresetsForStatus(status)
+    if (presets.length > 0) {
+      const app = initialApplications.find(a => a.id === id)
+      if (app) {
+        setSuggestion({ appId: id, companyName: app.companyName, newStatus: status, presets })
+      }
+    }
+  }
+
+  function handleSetReminder(app: Application) {
+    const presets = getPresetsForStatus(app.status)
+    const defaultPreset = presets[0]
+    setReminderApp({ id: app.id, companyName: app.companyName, status: app.status })
+    if (defaultPreset) {
+      setReminderTemplate({
+        title: buildPresetTitle(defaultPreset.titleTemplate, app.companyName),
+        type: defaultPreset.type,
+        dueAt: buildPresetDueAt(defaultPreset.daysOffset, defaultPreset.hourOfDay),
+      })
+    } else {
+      setReminderTemplate(undefined)
+    }
+  }
+
+  async function applyPreset(preset: ReminderPreset, appId: string, companyName: string) {
+    setApplyingPreset(preset.label)
+    try {
+      await fetch('/api/reminders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          applicationId: appId,
+          title: buildPresetTitle(preset.titleTemplate, companyName),
+          type: preset.type,
+          dueAt: buildPresetDueAt(preset.daysOffset, preset.hourOfDay),
+          notificationMethod: 'IN_APP',
+        }),
+      })
+      setSuggestion(null)
+    } finally {
+      setApplyingPreset(null)
+    }
   }
 
   async function handleDelete(app: Application) {
@@ -418,6 +475,61 @@ export default function DashboardClient({
         onClose={() => setEditingApp(null)}
         onSaved={refresh}
       />
+
+      {/* Suggestion banner */}
+      {suggestion && (
+        <div className="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-40 w-full max-w-sm px-4 pointer-events-none">
+          <div className="bg-card border border-border rounded-2xl shadow-card-lg p-4 pointer-events-auto">
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="flex items-center gap-2">
+                <Bell className="h-4 w-4 text-primary shrink-0" />
+                <p className="text-sm font-medium text-foreground">
+                  Set a reminder for <span className="text-primary">{suggestion.companyName}</span>?
+                </p>
+              </div>
+              <button
+                onClick={() => setSuggestion(null)}
+                className="rounded-lg p-1 text-muted-foreground hover:bg-muted transition shrink-0"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {suggestion.presets.map(preset => (
+                <button
+                  key={preset.label}
+                  onClick={() => applyPreset(preset, suggestion.appId, suggestion.companyName)}
+                  disabled={applyingPreset === preset.label}
+                  className="rounded-xl bg-primary/10 border border-primary/20 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 transition disabled:opacity-60"
+                >
+                  {applyingPreset === preset.label ? 'Adding…' : preset.label}
+                </button>
+              ))}
+              <button
+                onClick={() => {
+                  const app = initialApplications.find(a => a.id === suggestion.appId)
+                  if (app) handleSetReminder(app)
+                  setSuggestion(null)
+                }}
+                className="rounded-xl border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted transition"
+              >
+                Custom…
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reminder modal */}
+      {reminderApp && (
+        <AddReminderModal
+          open={true}
+          applicationId={reminderApp.id}
+          template={reminderTemplate}
+          onClose={() => { setReminderApp(null); setReminderTemplate(undefined) }}
+          onSaved={() => { setReminderApp(null); setReminderTemplate(undefined) }}
+        />
+      )}
 
     </AppShell>
   )

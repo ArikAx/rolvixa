@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { Bell } from 'lucide-react'
 import { Application, ApplicationStatus, STATUS_OPTIONS } from '@/types'
 import StatusBadge from './StatusBadge'
 
@@ -9,6 +10,7 @@ interface ApplicationsTableProps {
   onStatusChange: (id: string, status: ApplicationStatus) => void
   onEdit: (app: Application) => void
   onDelete: (app: Application) => void
+  onSetReminder: (app: Application) => void
 }
 
 function formatDate(dateStr: string | null) {
@@ -25,6 +27,7 @@ export default function ApplicationsTable({
   onStatusChange,
   onEdit,
   onDelete,
+  onSetReminder,
 }: ApplicationsTableProps) {
   if (applications.length === 0) {
     return (
@@ -101,6 +104,14 @@ export default function ApplicationsTable({
                       className="rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground border border-border transition"
                     >
                       Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSetReminder(app)}
+                      className="rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground border border-border transition flex items-center gap-1"
+                    >
+                      <Bell className="h-3 w-3" />
+                      Remind
                     </button>
                     <button
                       type="button"

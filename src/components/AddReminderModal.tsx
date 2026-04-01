@@ -15,6 +15,11 @@ interface AddReminderModalProps {
   applicationId?: string          // pre-selected, locked when coming from app detail
   applications?: AppOption[]      // list for dropdown when standalone
   reminder?: Reminder | null      // if provided → edit mode
+  template?: {
+    title?: string
+    type?: ReminderType
+    dueAt?: string  // ISO string, pre-computed
+  }
   onClose: () => void
   onSaved: () => void
 }
@@ -45,6 +50,7 @@ export default function AddReminderModal({
   applicationId,
   applications = [],
   reminder,
+  template,
   onClose,
   onSaved,
 }: AddReminderModalProps) {
@@ -70,6 +76,20 @@ export default function AddReminderModal({
       setLinkedAppId(reminder.applicationId ?? applicationId ?? '')
       setNotes(reminder.notes ?? '')
       setRemindBefore(reminder.remindBeforeMinutes ?? 0)
+    } else if (template) {
+      if (template.title) setTitle(template.title)
+      if (template.type) setType(template.type)
+      if (template.dueAt) {
+        const { date, time } = splitDueAt(template.dueAt)
+        setDueDate(date)
+        setDueTime(time)
+      } else {
+        setDueDate(todayStr())
+        setDueTime('')
+      }
+      setLinkedAppId(applicationId ?? '')
+      setNotes('')
+      setRemindBefore(0)
     } else {
       setTitle('')
       setType('GENERAL')
@@ -80,7 +100,7 @@ export default function AddReminderModal({
       setRemindBefore(0)
     }
     setError(null)
-  }, [reminder, open, applicationId])
+  }, [reminder, template, open, applicationId])
 
   if (!open) return null
 
