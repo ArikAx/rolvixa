@@ -6,7 +6,12 @@ const db = prisma as any
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(_req: NextRequest) {
+export async function GET(req: NextRequest) {
+  const cronSecret = process.env.CRON_SECRET
+  if (cronSecret && req.headers.get('authorization') !== `Bearer ${cronSecret}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const now = new Date()
   // Look up to 24 h ahead so we catch all remindBeforeMinutes offsets
   const lookahead = new Date(now.getTime() + 24 * 60 * 60 * 1000)
