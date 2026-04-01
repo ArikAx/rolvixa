@@ -12,10 +12,16 @@ export default async function SecurityPage() {
   const session = await auth()
   if (!session?.user?.id) redirect('/login')
 
-  const mfaConfig = await db.mfaConfig.findUnique({
-    where: { userId: session.user.id },
-    select: { enabled: true },
-  })
+  const [mfaConfig, user] = await Promise.all([
+    db.mfaConfig.findUnique({
+      where: { userId: session.user.id },
+      select: { enabled: true },
+    }),
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: { reminderEmailEnabled: true },
+    }),
+  ])
 
   const userName = session.user.name?.split(' ')[0] ?? 'there'
 
@@ -29,6 +35,7 @@ export default async function SecurityPage() {
         <SecuritySettingsClient
           mfaEnabled={mfaConfig?.enabled ?? false}
           emailVerified={session.user.emailVerified != null}
+          reminderEmailEnabled={user?.reminderEmailEnabled ?? true}
         />
       </div>
     </AppShell>

@@ -39,9 +39,10 @@ model User {
   securityEvents     SecurityEvent[]
   mfaConfig          MfaConfig?
   smartImports       SmartImport[]
-  geminiApiKey       String?
-  feedbackMessages   FeedbackMessage[]
-  reminders          Reminder[]
+  geminiApiKey          String?
+  feedbackMessages      FeedbackMessage[]
+  reminders             Reminder[]
+  reminderEmailEnabled  Boolean           @default(true)
 
   @@index([email])
 }
@@ -120,10 +121,11 @@ model Reminder {
   notes               String?
   notificationMethod  NotificationMethod @default(IN_APP)
   remindBeforeMinutes Int?
-  completed           Boolean            @default(false)
-  completedAt         DateTime?
-  createdAt           DateTime           @default(now())
-  updatedAt           DateTime           @updatedAt
+  completed              Boolean            @default(false)
+  completedAt            DateTime?
+  notificationSentAt     DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
 
   @@index([userId])
   @@index([applicationId])

@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
 import { Reminder, ReminderType, NotificationMethod, REMINDER_TYPES, REMINDER_TYPE_LABELS } from '@/types'
 
+export type SavedReminder = Reminder & { application: { companyName: string; jobTitle: string } | null }
+
 interface AppOption {
   id: string
   companyName: string
@@ -21,7 +23,7 @@ interface AddReminderModalProps {
     dueAt?: string  // ISO string, pre-computed
   }
   onClose: () => void
-  onSaved: () => void
+  onSaved: (saved: SavedReminder) => void
 }
 
 const BEFORE_OPTIONS = [
@@ -138,9 +140,9 @@ export default function AddReminderModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      const data = await res.json()
+      const data = await res.json() as SavedReminder & { error?: string }
       if (!res.ok) { setError(data.error ?? 'Failed to save reminder.'); return }
-      onSaved()
+      onSaved(data)
     } catch {
       setError('Something went wrong.')
     } finally {

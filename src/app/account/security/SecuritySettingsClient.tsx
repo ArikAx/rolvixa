@@ -9,9 +9,10 @@ import PasswordStrength from '@/components/auth/PasswordStrength'
 interface Props {
   mfaEnabled: boolean
   emailVerified: boolean
+  reminderEmailEnabled: boolean
 }
 
-export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, emailVerified }: Props) {
+export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, emailVerified, reminderEmailEnabled: initialReminderEmailEnabled }: Props) {
   const { update } = useSession()
   const router = useRouter()
 
@@ -34,6 +35,28 @@ export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, 
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([])
   const [mfaError, setMfaError] = useState<string | null>(null)
   const [mfaLoading, setMfaLoading] = useState(false)
+
+  // Notification preferences
+  const [reminderEmail, setReminderEmail] = useState(initialReminderEmailEnabled)
+  const [notifSaving, setNotifSaving] = useState(false)
+  const [notifSaved, setNotifSaved] = useState(false)
+
+  async function handleToggleReminderEmail(enabled: boolean) {
+    setReminderEmail(enabled)
+    setNotifSaving(true)
+    setNotifSaved(false)
+    try {
+      await fetch('/api/account/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reminderEmailEnabled: enabled }),
+      })
+      setNotifSaved(true)
+      setTimeout(() => setNotifSaved(false), 2500)
+    } finally {
+      setNotifSaving(false)
+    }
+  }
 
   async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault()
@@ -230,6 +253,32 @@ export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, 
             </form>
           )}
         </div>
+      </div>
+
+      {/* Notifications */}
+      <div className="rounded-2xl border border-border bg-card p-6 mt-6">
+        <h2 className="text-base font-semibold text-foreground mb-1">Notifications</h2>
+        <p className="text-sm text-muted-foreground mb-5">Choose how you want to be notified about reminders.</p>
+
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-foreground">Reminder emails</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Receive an email when a reminder is due</p>
+          </div>
+          <button
+            type="button"
+            disabled={notifSaving}
+            onClick={() => handleToggleReminderEmail(!reminderEmail)}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-60 ${reminderEmail ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+            role="switch"
+            aria-checked={reminderEmail}
+          >
+            <span
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ${reminderEmail ? 'translate-x-5' : 'translate-x-0'}`}
+            />
+          </button>
+        </div>
+        {notifSaved && <p className="text-xs text-emerald-500 mt-3">Preferences saved.</p>}
       </div>
     </div>
   )

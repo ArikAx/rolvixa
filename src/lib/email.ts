@@ -180,3 +180,65 @@ export async function sendFeedbackNotification(opts: {
 
   await sendEmail('arikax.com@gmail.com', `[${APP_NAME} Feedback] ${subject}`, html, text)
 }
+
+// ─── Reminder notification ────────────────────────────────────────────────────
+
+const REMINDER_TYPE_LABELS: Record<string, string> = {
+  FOLLOW_UP: 'Follow-up',
+  INTERVIEW: 'Interview',
+  TASK: 'Task',
+  MESSAGE: 'Message',
+  CHECK_IN: 'Check-in',
+  CV_UPDATE: 'CV Update',
+  GENERAL: 'General',
+}
+
+export async function sendReminderEmail(opts: {
+  to: string
+  name: string | null
+  title: string
+  type: string
+  dueAt: Date
+  notes: string | null
+  application: { companyName: string; jobTitle: string } | null
+}): Promise<void> {
+  const { to, name, title, type, dueAt, notes, application } = opts
+  const hi = name ? `Hi ${name},` : 'Hi,'
+  const typeLabel = REMINDER_TYPE_LABELS[type] ?? 'Reminder'
+  const remindersUrl = `${APP_URL}/reminders`
+
+  const dueFmt = dueAt.toLocaleDateString('en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  })
+  const h = dueAt.getUTCHours(); const m = dueAt.getUTCMinutes()
+  const timeFmt = (h !== 23 || m !== 59) ? ` at ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}` : ''
+
+  const appLine = application
+    ? `<tr><td style="padding:4px 0;color:#6b7280;font-size:13px;width:90px">Application</td><td style="padding:4px 0;font-size:13px">${application.companyName} — ${application.jobTitle}</td></tr>`
+    : ''
+  const notesLine = notes
+    ? `<tr><td style="padding:4px 0;color:#6b7280;font-size:13px;vertical-align:top">Notes</td><td style="padding:4px 0;font-size:13px;white-space:pre-wrap">${notes.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}</td></tr>`
+    : ''
+
+  const html = htmlTemplate(
+    `<p style="margin:0 0 8px;font-size:20px;font-weight:700;color:#111827;">Reminder: ${title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}</p>
+     <p style="margin:0 0 20px;font-size:15px;color:#4b5563;line-height:1.6;">${hi}<br/>
+     You have a <strong>${typeLabel}</strong> reminder due <strong>${dueFmt}${timeFmt}</strong>.</p>
+     <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
+       ${appLine}
+       ${notesLine}
+     </table>
+     ${ctaButton(remindersUrl, 'View Reminders')}`,
+    `To manage your reminder preferences, visit your account settings.<br/>
+     <a href="${APP_URL}/account/security" style="color:#7c3aed;">Notification settings</a>`
+  )
+
+  const appTextLine = application ? `\nApplication: ${application.companyName} — ${application.jobTitle}` : ''
+  const notesTextLine = notes ? `\nNotes: ${notes}` : ''
+  const text = textBase(
+    `${hi}\n\nReminder: ${title}\n\nType: ${typeLabel}\nDue: ${dueFmt}${timeFmt}${appTextLine}${notesTextLine}\n\n${remindersUrl}`,
+    `To turn off reminder emails, visit ${APP_URL}/account/security`
+  )
+
+  await sendEmail(to, `Reminder: ${title}`, html, text)
+}

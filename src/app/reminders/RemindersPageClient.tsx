@@ -6,7 +6,7 @@ import { Bell, Check, Clock, Plus, Pencil, Trash2, AlertCircle, CalendarDays, Ch
 import Link from 'next/link'
 import { Reminder, REMINDER_TYPE_LABELS } from '@/types'
 import AppShell from '@/components/AppShell'
-import AddReminderModal from '@/components/AddReminderModal'
+import AddReminderModal, { SavedReminder } from '@/components/AddReminderModal'
 
 type ReminderWithApp = Reminder & { application: { companyName: string; jobTitle: string } | null }
 
@@ -185,6 +185,15 @@ export default function RemindersPageClient({ initialReminders, applications, us
   const [togglingId, setTogglingId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
+  function handleSaved(saved: SavedReminder) {
+    const r = saved as ReminderWithApp
+    setReminders(prev =>
+      editingReminder ? prev.map(x => x.id === r.id ? r : x) : [...prev, r]
+    )
+    setModalOpen(false)
+    setEditingReminder(null)
+  }
+
   function refresh() { router.refresh() }
 
   async function handleToggle(r: ReminderWithApp) {
@@ -280,7 +289,7 @@ export default function RemindersPageClient({ initialReminders, applications, us
         applications={applications}
         reminder={editingReminder}
         onClose={() => { setModalOpen(false); setEditingReminder(null) }}
-        onSaved={() => { setModalOpen(false); setEditingReminder(null); refresh() }}
+        onSaved={handleSaved}
       />
     </AppShell>
   )
