@@ -33,12 +33,19 @@ const BEFORE_OPTIONS = [
 ]
 
 function todayStr() {
-  return new Date().toISOString().split('T')[0]
+  const d = new Date()
+  const y = d.getFullYear()
+  const mo = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${mo}-${day}`
 }
 
 function splitDueAt(dueAt: string) {
   const d = new Date(dueAt)
-  const date = d.toISOString().split('T')[0]
+  const y = d.getFullYear()
+  const mo = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  const date = `${y}-${mo}-${day}`
   const h = String(d.getHours()).padStart(2, '0')
   const m = String(d.getMinutes()).padStart(2, '0')
   const time = h === '23' && m === '59' ? '' : `${h}:${m}`
@@ -109,9 +116,9 @@ export default function AddReminderModal({
     setError(null)
     setSaving(true)
 
-    const dueAt = dueTime
-      ? `${dueDate}T${dueTime}:00`
-      : `${dueDate}T23:59:00`
+    const [year, month, day] = dueDate.split('-').map(Number)
+    const [hours, minutes] = dueTime ? dueTime.split(':').map(Number) : [23, 59]
+    const dueAt = new Date(year, month - 1, day, hours, minutes, 0).toISOString()
 
     const payload = {
       title,
