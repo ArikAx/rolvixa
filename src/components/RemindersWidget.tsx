@@ -21,14 +21,14 @@ export default function RemindersWidget({ reminders }: RemindersWidgetProps) {
 
   const { overdue, dueSoon, upcoming } = useMemo(() => {
     const incomplete = reminders.filter((r) => !r.completed)
-    const overdue = incomplete.filter((r) => new Date(r.dueDate) < now)
+    const overdue = incomplete.filter((r) => new Date(r.dueAt) < now)
     const dueSoon = incomplete.filter((r) => {
-      const d = new Date(r.dueDate)
+      const d = new Date(r.dueAt)
       return d >= now && d <= sevenDaysLater
     })
     const upcoming = incomplete
-      .filter((r) => new Date(r.dueDate) >= now)
-      .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
+      .filter((r) => new Date(r.dueAt) >= now)
+      .sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime())
       .slice(0, 3)
     return { overdue, dueSoon, upcoming }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,7 +73,7 @@ export default function RemindersWidget({ reminders }: RemindersWidgetProps) {
                 className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2"
               >
                 <span className="text-sm text-slate-800 truncate">{r.title}</span>
-                <span className="ml-3 shrink-0 text-xs text-slate-400">{formatDate(r.dueDate)}</span>
+                <span className="ml-3 shrink-0 text-xs text-slate-400">{formatDate(r.dueAt)}</span>
               </div>
             ))}
           </div>

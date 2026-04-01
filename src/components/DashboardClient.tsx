@@ -260,28 +260,61 @@ export default function DashboardClient({
           <div className="lg:w-[280px] flex flex-col gap-5">
 
             {/* Reminders */}
-            <div className="bg-card rounded-2xl border border-border shadow-card p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <BellRing className="h-4 w-4 text-primary" />
-                <h3 className="text-sm font-semibold text-foreground">Upcoming Reminders</h3>
-                <Link href="/reminders" className="ml-auto text-xs font-medium text-primary hover:opacity-80">View all</Link>
-              </div>
-              {reminders.length === 0 ? (
-                <p className="py-4 text-center text-sm text-muted-foreground">No upcoming reminders</p>
-              ) : (
-                <div className="space-y-3">
-                  {reminders.slice(0, 3).map((r) => (
-                    <div key={r.id} className="flex items-start gap-3">
-                      <div className="w-2 h-2 rounded-full bg-primary mt-1.5 flex-shrink-0" />
-                      <div>
-                        <p className="text-sm font-medium text-foreground leading-tight">{r.title}</p>
-                        <p className="text-xs text-primary mt-0.5">{fmtDate(r.dueDate)}</p>
-                      </div>
+            {(() => {
+              const now = new Date()
+              const todayStart = new Date(); todayStart.setHours(0,0,0,0)
+              const tomorrowStart = new Date(todayStart.getTime() + 86400000)
+              const overdueCount = reminders.filter(r => !r.completed && new Date(r.dueAt) < todayStart).length
+              const todayCount = reminders.filter(r => !r.completed && new Date(r.dueAt) >= todayStart && new Date(r.dueAt) < tomorrowStart).length
+              const next3 = reminders.filter(r => !r.completed).slice(0, 3)
+              return (
+                <div className="bg-card rounded-2xl border border-border shadow-card p-5">
+                  <div className="flex items-center gap-2 mb-4">
+                    <BellRing className="h-4 w-4 text-primary" />
+                    <h3 className="text-sm font-semibold text-foreground">Reminders</h3>
+                    <Link href="/reminders" className="ml-auto text-xs font-medium text-primary hover:opacity-80">View all</Link>
+                  </div>
+
+                  {(overdueCount > 0 || todayCount > 0) && (
+                    <div className="flex gap-2 mb-3">
+                      {overdueCount > 0 && (
+                        <Link href="/reminders" className="flex-1 flex flex-col items-center rounded-xl bg-destructive/10 border border-destructive/20 py-2 px-3 hover:bg-destructive/15 transition">
+                          <span className="text-lg font-bold text-destructive">{overdueCount}</span>
+                          <span className="text-xs text-destructive/80">Overdue</span>
+                        </Link>
+                      )}
+                      {todayCount > 0 && (
+                        <Link href="/reminders" className="flex-1 flex flex-col items-center rounded-xl bg-amber-500/10 border border-amber-500/20 py-2 px-3 hover:bg-amber-500/15 transition">
+                          <span className="text-lg font-bold text-amber-400">{todayCount}</span>
+                          <span className="text-xs text-amber-400/80">Today</span>
+                        </Link>
+                      )}
                     </div>
-                  ))}
+                  )}
+
+                  {next3.length === 0 ? (
+                    <p className="py-3 text-center text-sm text-muted-foreground">No active reminders</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {next3.map(r => {
+                        const isOverdue = new Date(r.dueAt) < now
+                        return (
+                          <div key={r.id} className="flex items-start gap-2.5">
+                            <div className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${isOverdue ? 'bg-destructive' : 'bg-primary'}`} />
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-foreground leading-tight truncate">{r.title}</p>
+                              <p className={`text-xs mt-0.5 ${isOverdue ? 'text-destructive' : 'text-muted-foreground'}`}>
+                                {fmtDate(r.dueAt)}
+                              </p>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              )
+            })()}
 
             {/* Quick Actions */}
             <div className="bg-card rounded-2xl border border-border shadow-card p-5">

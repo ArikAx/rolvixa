@@ -8,10 +8,20 @@ datasource db {
 }
 
 enum ReminderType {
-  EMAIL
-  CALL
-  LINKEDIN
+  FOLLOW_UP
+  INTERVIEW
+  TASK
+  MESSAGE
+  CHECK_IN
+  CV_UPDATE
   GENERAL
+}
+
+enum NotificationMethod {
+  IN_APP
+  EMAIL
+  BROWSER
+  NONE
 }
 
 model User {
@@ -31,6 +41,7 @@ model User {
   smartImports       SmartImport[]
   geminiApiKey       String?
   feedbackMessages   FeedbackMessage[]
+  reminders          Reminder[]
 
   @@index([email])
 }
@@ -98,19 +109,25 @@ model Application {
 }
 
 model Reminder {
-  id            String       @id @default(cuid())
-  applicationId String
-  application   Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  title         String
-  dueDate       DateTime
-  completed     Boolean      @default(false)
-  type          ReminderType @default(GENERAL)
-  notes         String?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  id                  String             @id @default(cuid())
+  userId              String
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applicationId       String?
+  application         Application?       @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  title               String
+  type                ReminderType       @default(GENERAL)
+  dueAt               DateTime
+  notes               String?
+  notificationMethod  NotificationMethod @default(IN_APP)
+  remindBeforeMinutes Int?
+  completed           Boolean            @default(false)
+  completedAt         DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
 
+  @@index([userId])
   @@index([applicationId])
-  @@index([dueDate])
+  @@index([dueAt])
   @@index([completed])
 }
 

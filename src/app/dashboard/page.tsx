@@ -25,8 +25,8 @@ async function getData(userId: string) {
     db.application.count({ where: { userId, status: 'OFFER' } }),
     db.application.count({ where: { userId, status: 'REJECTED' } }),
     db.reminder.findMany({
-      where: { application: { userId } },
-      orderBy: { dueDate: 'asc' },
+      where: { userId },
+      orderBy: { dueAt: 'asc' },
     }),
   ])
 

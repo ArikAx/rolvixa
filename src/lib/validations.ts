@@ -59,15 +59,21 @@ export type UpdateApplicationInput = z.infer<typeof updateApplicationSchema>
 
 // ── Reminder ─────────────────────────────────────────────────────────────────
 
-const REMINDER_TYPE_VALUES = ['EMAIL', 'CALL', 'LINKEDIN', 'GENERAL'] as const
+const REMINDER_TYPE_VALUES = ['FOLLOW_UP', 'INTERVIEW', 'TASK', 'MESSAGE', 'CHECK_IN', 'CV_UPDATE', 'GENERAL'] as const
+const NOTIFICATION_METHOD_VALUES = ['IN_APP', 'EMAIL', 'BROWSER', 'NONE'] as const
 
 export const createReminderSchema = z.object({
-  applicationId: z.string().min(1, 'Application ID is required'),
-  title: z.string().min(1, 'Title is required'),
-  dueDate: z.string().min(1, 'Due date is required'),
+  applicationId: z.preprocess(
+    (v) => (v === '' || v === null ? undefined : v),
+    z.string().optional()
+  ),
+  title: z.string().min(1, 'Title is required').max(200),
   type: z.enum(REMINDER_TYPE_VALUES).default('GENERAL'),
-  completed: z.boolean().optional(),
+  dueAt: z.string().min(1, 'Due date is required'),
   notes: emptyToUndefined,
+  notificationMethod: z.enum(NOTIFICATION_METHOD_VALUES).default('IN_APP'),
+  remindBeforeMinutes: z.number().int().positive().optional().nullable(),
+  completed: z.boolean().optional(),
 })
 
 export const updateReminderSchema = createReminderSchema.partial()

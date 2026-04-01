@@ -11,7 +11,8 @@ export type ApplicationStatus =
   | 'OTHER'
   | (string & {})
 
-export type ReminderType = 'EMAIL' | 'CALL' | 'LINKEDIN' | 'GENERAL'
+export type ReminderType = 'FOLLOW_UP' | 'INTERVIEW' | 'TASK' | 'MESSAGE' | 'CHECK_IN' | 'CV_UPDATE' | 'GENERAL'
+export type NotificationMethod = 'IN_APP' | 'EMAIL' | 'BROWSER' | 'NONE'
 
 export const WORK_TYPES = [
   'Remote',
@@ -36,7 +37,17 @@ export const STATUS_OPTIONS: ApplicationStatus[] = [
   'OTHER',
 ]
 
-export const REMINDER_TYPES: ReminderType[] = ['EMAIL', 'CALL', 'LINKEDIN', 'GENERAL']
+export const REMINDER_TYPES: ReminderType[] = ['FOLLOW_UP', 'INTERVIEW', 'TASK', 'MESSAGE', 'CHECK_IN', 'CV_UPDATE', 'GENERAL']
+
+export const REMINDER_TYPE_LABELS: Record<ReminderType, string> = {
+  FOLLOW_UP: 'Follow-up',
+  INTERVIEW: 'Interview',
+  TASK: 'Task deadline',
+  MESSAGE: 'Recruiter message',
+  CHECK_IN: 'Application check',
+  CV_UPDATE: 'CV update',
+  GENERAL: 'General',
+}
 
 export interface CVVersion {
   id: string
@@ -52,12 +63,16 @@ export interface CVVersion {
 
 export interface Reminder {
   id: string
-  applicationId: string
+  userId: string
+  applicationId: string | null
   title: string
-  dueDate: string
-  completed: boolean
   type: ReminderType
+  dueAt: string
   notes: string | null
+  notificationMethod: NotificationMethod
+  remindBeforeMinutes: number | null
+  completed: boolean
+  completedAt: string | null
   createdAt: string
   updatedAt: string
 }

@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { Reminder } from '@/types'
+import { Bell, Check, Clock, Pencil, Trash2 } from 'lucide-react'
+import { Reminder, REMINDER_TYPE_LABELS } from '@/types'
 import AddReminderModal from './AddReminderModal'
 
 interface ReminderListProps {
@@ -10,37 +11,40 @@ interface ReminderListProps {
   onChanged?: () => void
 }
 
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
-}
-
-function isOverdue(reminder: Reminder) {
-  return !reminder.completed && new Date(reminder.dueDate) < new Date()
-}
-
-const TYPE_LABELS: Record<string, string> = {
-  EMAIL: 'Email',
-  CALL: 'Call',
-  LINKEDIN: 'LinkedIn',
-  GENERAL: 'General',
-}
-
 const TYPE_COLORS: Record<string, string> = {
-  EMAIL: 'bg-blue-100 text-blue-700',
-  CALL: 'bg-green-100 text-green-700',
-  LINKEDIN: 'bg-sky-100 text-sky-700',
-  GENERAL: 'bg-slate-100 text-slate-600',
+  FOLLOW_UP: 'bg-blue-500/15 text-blue-400',
+  INTERVIEW: 'bg-violet-500/15 text-violet-400',
+  TASK: 'bg-amber-500/15 text-amber-400',
+  MESSAGE: 'bg-sky-500/15 text-sky-400',
+  CHECK_IN: 'bg-emerald-500/15 text-emerald-400',
+  CV_UPDATE: 'bg-pink-500/15 text-pink-400',
+  GENERAL: 'bg-muted text-muted-foreground',
 }
 
-export default function ReminderList({
-  applicationId,
-  initialReminders,
-  onChanged,
-}: ReminderListProps) {
+function fmtDueAt(dueAt: string) {
+  const d = new Date(dueAt)
+  const today = new Date(); today.setHours(0, 0, 0, 0)
+  const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1)
+  const dDay = new Date(d); dDay.setHours(0, 0, 0, 0)
+
+  let label: string
+  if (dDay.getTime() === today.getTime()) label = 'Today'
+  else if (dDay.getTime() === tomorrow.getTime()) label = 'Tomorrow'
+  else label = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
+  const h = d.getHours(); const m = d.getMinutes()
+  const hasTime = !(h === 23 && m === 59)
+  if (hasTime) {
+    label += ` at ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`
+  }
+  return label
+}
+
+function isOverdue(r: Reminder) {
+  return !r.completed && new Date(r.dueAt) < new Date()
+}
+
+export default function ReminderList({ applicationId, initialReminders, onChanged }: Readonly<ReminderListProps>) {
   const [reminders, setReminders] = useState<Reminder[]>(initialReminders)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingReminder, setEditingReminder] = useState<Reminder | null>(null)
@@ -50,162 +54,117 @@ export default function ReminderList({
   const fetchReminders = useCallback(async () => {
     try {
       const res = await fetch(`/api/reminders?applicationId=${applicationId}`)
-      if (res.ok) {
-        const data = await res.json()
-        setReminders(data)
-      }
-    } catch {
-      // silently fail
-    }
+      if (res.ok) setReminders(await res.json())
+    } catch { /* silent */ }
   }, [applicationId])
 
-  useEffect(() => {
-    setReminders(initialReminders)
-  }, [initialReminders])
+  useEffect(() => { setReminders(initialReminders) }, [initialReminders])
 
-  async function handleToggle(reminder: Reminder) {
-    setTogglingId(reminder.id)
+  async function handleToggle(r: Reminder) {
+    setTogglingId(r.id)
+    setReminders(prev => prev.map(x => x.id === r.id ? { ...x, completed: !r.completed } : x))
     try {
-      await fetch(`/api/reminders/${reminder.id}`, {
+      await fetch(`/api/reminders/${r.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ completed: !reminder.completed }),
+        body: JSON.stringify({ completed: !r.completed }),
       })
       await fetchReminders()
       onChanged?.()
-    } finally {
-      setTogglingId(null)
-    }
+    } finally { setTogglingId(null) }
   }
 
-  async function handleDelete(id: string) {
-    if (!confirm('Delete this reminder?')) return
-    setDeletingId(id)
+  async function handleDelete(r: Reminder) {
+    if (!confirm(`Delete "${r.title}"?`)) return
+    setDeletingId(r.id)
     try {
-      await fetch(`/api/reminders/${id}`, { method: 'DELETE' })
+      await fetch(`/api/reminders/${r.id}`, { method: 'DELETE' })
       await fetchReminders()
       onChanged?.()
-    } finally {
-      setDeletingId(null)
-    }
-  }
-
-  function handleEdit(reminder: Reminder) {
-    setEditingReminder(reminder)
-    setModalOpen(true)
-  }
-
-  function handleAdd() {
-    setEditingReminder(null)
-    setModalOpen(true)
-  }
-
-  async function handleSaved() {
-    setModalOpen(false)
-    setEditingReminder(null)
-    await fetchReminders()
-    onChanged?.()
+    } finally { setDeletingId(null) }
   }
 
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="section-title">Reminders</h2>
+        <div className="flex items-center gap-2">
+          <Bell className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide">Reminders</h2>
+        </div>
         <button
           type="button"
-          onClick={handleAdd}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+          onClick={() => { setEditingReminder(null); setModalOpen(true) }}
+          className="rounded-xl border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition"
         >
           + Add Reminder
         </button>
       </div>
 
       {reminders.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-slate-300 py-8 text-center">
-          <p className="text-sm text-slate-400">No reminders yet. Add one above.</p>
+        <div className="rounded-2xl border border-dashed border-border py-10 text-center">
+          <p className="text-sm text-muted-foreground">No reminders yet.</p>
         </div>
       ) : (
         <div className="space-y-2">
-          {reminders.map((reminder) => {
-            const overdue = isOverdue(reminder)
+          {reminders.map(r => {
+            const overdue = isOverdue(r)
+            let rowClass = 'border-border bg-background hover:bg-muted/20'
+            if (overdue) rowClass = 'border-destructive/30 bg-destructive/5'
+            else if (r.completed) rowClass = 'border-border bg-muted/30 opacity-60'
+
             return (
               <div
-                key={reminder.id}
-                className={[
-                  'flex items-start gap-3 rounded-lg border px-4 py-3 transition',
-                  overdue
-                    ? 'border-red-300 bg-red-50'
-                    : reminder.completed
-                    ? 'border-slate-200 bg-slate-50 opacity-70'
-                    : 'border-slate-200 bg-white',
-                ].join(' ')}
+                key={r.id}
+                className={`flex items-start gap-3 rounded-xl border px-4 py-3 transition group ${rowClass}`}
               >
+                {/* Checkbox */}
                 <button
                   type="button"
-                  disabled={togglingId === reminder.id}
-                  onClick={() => handleToggle(reminder)}
-                  className={[
-                    'mt-0.5 h-4 w-4 shrink-0 rounded border transition',
-                    reminder.completed
-                      ? 'border-indigo-500 bg-indigo-500'
-                      : 'border-slate-300 bg-white',
-                  ].join(' ')}
-                  aria-label={reminder.completed ? 'Mark incomplete' : 'Mark complete'}
+                  disabled={togglingId === r.id}
+                  onClick={() => handleToggle(r)}
+                  className={`mt-0.5 h-4 w-4 shrink-0 rounded border flex items-center justify-center transition ${
+                    r.completed ? 'border-primary bg-primary' : 'border-border hover:border-primary'
+                  }`}
                 >
-                  {reminder.completed && (
-                    <svg viewBox="0 0 16 16" fill="white" className="h-4 w-4">
-                      <path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z" />
-                    </svg>
-                  )}
+                  {r.completed && <Check className="h-2.5 w-2.5 text-primary-foreground" />}
                 </button>
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={[
-                        'text-sm font-medium',
-                        reminder.completed ? 'line-through text-slate-400' : 'text-slate-900',
-                      ].join(' ')}
-                    >
-                      {reminder.title}
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                    <span className={`text-sm font-medium text-foreground ${r.completed ? 'line-through text-muted-foreground' : ''}`}>
+                      {r.title}
                     </span>
-                    <span
-                      className={[
-                        'inline-flex rounded-full px-2 py-0.5 text-xs font-medium',
-                        TYPE_COLORS[reminder.type] ?? TYPE_COLORS.GENERAL,
-                      ].join(' ')}
-                    >
-                      {TYPE_LABELS[reminder.type] ?? reminder.type}
+                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${TYPE_COLORS[r.type] ?? TYPE_COLORS.GENERAL}`}>
+                      {REMINDER_TYPE_LABELS[r.type] ?? r.type}
                     </span>
                     {overdue && (
-                      <span className="inline-flex rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                      <span className="inline-flex rounded-full bg-destructive/15 px-2 py-0.5 text-xs font-medium text-destructive">
                         Overdue
                       </span>
                     )}
                   </div>
-                  <p className={['text-xs mt-0.5', overdue ? 'text-red-600' : 'text-slate-400'].join(' ')}>
-                    Due {formatDate(reminder.dueDate)}
+                  <p className={`text-xs flex items-center gap-1 ${overdue ? 'text-destructive' : 'text-muted-foreground'}`}>
+                    <Clock className="h-3 w-3 shrink-0" />
+                    {fmtDueAt(r.dueAt)}
                   </p>
-                  {reminder.notes && (
-                    <p className="mt-1 text-xs text-slate-500">{reminder.notes}</p>
-                  )}
+                  {r.notes && <p className="mt-1 text-xs text-muted-foreground">{r.notes}</p>}
                 </div>
 
-                <div className="flex shrink-0 gap-1">
+                <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
                   <button
                     type="button"
-                    onClick={() => handleEdit(reminder)}
-                    className="rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 transition"
+                    onClick={() => { setEditingReminder(r); setModalOpen(true) }}
+                    className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition"
                   >
-                    Edit
+                    <Pencil className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
-                    disabled={deletingId === reminder.id}
-                    onClick={() => handleDelete(reminder.id)}
-                    className="rounded-md px-2 py-1 text-xs font-medium text-red-500 hover:bg-red-50 transition"
+                    disabled={deletingId === r.id}
+                    onClick={() => handleDelete(r)}
+                    className="rounded-lg p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition"
                   >
-                    Delete
+                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -218,11 +177,8 @@ export default function ReminderList({
         open={modalOpen}
         applicationId={applicationId}
         reminder={editingReminder}
-        onClose={() => {
-          setModalOpen(false)
-          setEditingReminder(null)
-        }}
-        onSaved={handleSaved}
+        onClose={() => { setModalOpen(false); setEditingReminder(null) }}
+        onSaved={async () => { setModalOpen(false); setEditingReminder(null); await fetchReminders(); onChanged?.() }}
       />
     </div>
   )
