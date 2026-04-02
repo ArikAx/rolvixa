@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="hsl(262 72% 57%)" />
+      <stop offset="100%" stop-color="hsl(213 94% 55%)" />
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="16" fill="rgba(0,0,0,0)" />
+  <text
+    x="2"
+    y="50"
+    font-family="Inter, Arial, sans-serif"
+    font-size="50"
+    font-weight="800"
+    fill="#75777b"
+    letter-spacing="-2"
+  >
+    R
+  </text>
+  <text
+    x="31"
+    y="50"
+    font-family="Inter, Arial, sans-serif"
+    font-size="50"
+    font-weight="800"
+    fill="url(#bg)"
+    letter-spacing="-2"
+  >
+    v
+  </text>
+</svg>

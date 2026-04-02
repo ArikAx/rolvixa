@@ -61,6 +61,8 @@ export interface CVVersion {
   createdAt: string
 }
 
+export type Urgency = 'urgent' | 'standard' | 'passive'
+
 export interface Reminder {
   id: string
   userId: string
@@ -71,8 +73,12 @@ export interface Reminder {
   notes: string | null
   notificationMethod: NotificationMethod
   remindBeforeMinutes: number | null
+  urgency: Urgency
   completed: boolean
   completedAt: string | null
+  notificationSentAt: string | null
+  browserNotifSentAt: string | null
+  snoozedUntil: string | null
   createdAt: string
   updatedAt: string
 }

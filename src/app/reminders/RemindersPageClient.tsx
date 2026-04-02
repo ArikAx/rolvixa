@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Bell, Check, Clock, Plus, Pencil, Trash2, AlertCircle, CalendarDays, ChevronRight } from 'lucide-react'
+import { Bell, Check, Clock, Plus, Pencil, Trash2, AlertCircle, CalendarDays, ChevronRight, AlarmClockOff, Calendar } from 'lucide-react'
 import Link from 'next/link'
 import { Reminder, REMINDER_TYPE_LABELS } from '@/types'
+import { isCalendarEligible } from '@/lib/notificationHelpers'
 import AppShell from '@/components/AppShell'
 import AddReminderModal, { SavedReminder } from '@/components/AddReminderModal'
 
@@ -68,21 +69,51 @@ function classify(reminders: ReminderWithApp[]) {
   return { overdue, today, upcoming, completed }
 }
 
+const SNOOZE_OPTIONS = [
+  { label: '10 min', minutes: 10 },
+  { label: '1 hour', minutes: 60 },
+  { label: 'Tomorrow', minutes: 0 }, // computed dynamically
+]
+
+function googleCalUrl(title: string, dueAt: Date): string {
+  const fmt = (d: Date) => d.toISOString().replaceAll(/[-:.]/g, '').slice(0, 15) + 'Z'
+  const end = new Date(dueAt.getTime() + 60 * 60 * 1000)
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${fmt(dueAt)}/${fmt(end)}`
+}
+
 interface ReminderCardProps {
   r: ReminderWithApp
   onToggle: (r: ReminderWithApp) => void
   onEdit: (r: ReminderWithApp) => void
   onDelete: (r: ReminderWithApp) => void
+  onSnooze: (r: ReminderWithApp, minutes: number) => void
   togglingId: string | null
   deletingId: string | null
 }
 
-function ReminderCard({ r, onToggle, onEdit, onDelete, togglingId, deletingId }: Readonly<ReminderCardProps>) {
+function ReminderCard({ r, onToggle, onEdit, onDelete, onSnooze, togglingId, deletingId }: Readonly<ReminderCardProps>) {
+  const [snoozeOpen, setSnoozeOpen] = useState(false)
   const overdue = !r.completed && new Date(r.dueAt) < new Date()
+  const snoozed = !r.completed && r.snoozedUntil && new Date(r.snoozedUntil) > new Date()
+  const calEligible = !r.completed && isCalendarEligible(r.type, new Date(r.dueAt))
 
   let rowClass = 'border-border bg-card hover:bg-muted/10'
-  if (overdue) rowClass = 'border-destructive/30 bg-destructive/5'
+  if (snoozed) rowClass = 'border-amber-500/20 bg-amber-500/5'
+  else if (overdue) rowClass = 'border-destructive/30 bg-destructive/5'
   else if (r.completed) rowClass = 'border-border bg-muted/20 opacity-60'
+
+  function handleSnooze(opt: typeof SNOOZE_OPTIONS[number]) {
+    let minutes = opt.minutes
+    if (minutes === 0) {
+      // "Tomorrow" = minutes until tomorrow 9:00 AM
+      const tomorrow9 = new Date()
+      tomorrow9.setDate(tomorrow9.getDate() + 1)
+      tomorrow9.setHours(9, 0, 0, 0)
+      minutes = Math.max(1, Math.round((tomorrow9.getTime() - Date.now()) / 60000))
+    }
+    onSnooze(r, minutes)
+    setSnoozeOpen(false)
+  }
 
   return (
     <div className={`flex items-start gap-3 rounded-2xl border px-5 py-4 group transition ${rowClass}`}>
@@ -105,6 +136,11 @@ function ReminderCard({ r, onToggle, onEdit, onDelete, togglingId, deletingId }:
           <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${TYPE_COLORS[r.type] ?? TYPE_COLORS.GENERAL}`}>
             {REMINDER_TYPE_LABELS[r.type] ?? r.type}
           </span>
+          {snoozed && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-400">
+              <AlarmClockOff className="h-3 w-3" /> Snoozed
+            </span>
+          )}
         </div>
 
         {r.application && (
@@ -114,13 +150,63 @@ function ReminderCard({ r, onToggle, onEdit, onDelete, togglingId, deletingId }:
         <p className={`text-xs flex items-center gap-1 ${overdue ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>
           <Clock className="h-3 w-3 shrink-0" />
           {fmtDueAt(r.dueAt)}
+          {snoozed && (
+            <span className="ml-2 text-amber-400">
+              · snoozed until {new Date(r.snoozedUntil!).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+            </span>
+          )}
         </p>
 
         {r.notes && <p className="mt-1.5 text-xs text-muted-foreground">{r.notes}</p>}
+
+        {/* Calendar buttons */}
+        {calEligible && (
+          <div className="mt-2 flex items-center gap-2">
+            <a
+              href={googleCalUrl(r.title, new Date(r.dueAt))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground transition"
+            >
+              <Calendar className="h-3 w-3" /> Google
+            </a>
+            <a
+              href={`/api/reminders/${r.id}/ics`}
+              className="inline-flex items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground transition"
+            >
+              <Calendar className="h-3 w-3" /> Apple/Outlook
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Actions */}
       <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
+        {/* Snooze */}
+        {!r.completed && (
+          <div className="relative">
+            <button
+              onClick={() => setSnoozeOpen(v => !v)}
+              className="rounded-lg p-1.5 text-muted-foreground hover:bg-amber-500/10 hover:text-amber-400 transition"
+              title="Snooze"
+            >
+              <AlarmClockOff className="h-3.5 w-3.5" />
+            </button>
+            {snoozeOpen && (
+              <div className="absolute right-0 top-full mt-1 z-20 w-32 rounded-xl border border-border bg-card shadow-lg py-1">
+                {SNOOZE_OPTIONS.map(opt => (
+                  <button
+                    key={opt.label}
+                    onClick={() => handleSnooze(opt)}
+                    className="w-full text-left px-3 py-1.5 text-xs hover:bg-muted transition"
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         <button
           onClick={() => onEdit(r)}
           className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition"
@@ -208,6 +294,20 @@ export default function RemindersPageClient({ initialReminders, applications, us
     } finally { setTogglingId(null) }
   }
 
+  async function handleSnooze(r: ReminderWithApp, minutes: number) {
+    try {
+      const res = await fetch(`/api/reminders/${r.id}/snooze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ minutes }),
+      })
+      if (res.ok) {
+        const updated = await res.json()
+        setReminders(prev => prev.map(x => x.id === r.id ? { ...x, snoozedUntil: updated.snoozedUntil, browserNotifSentAt: null } : x))
+      }
+    } catch { /* ignore */ }
+  }
+
   async function handleDelete(r: ReminderWithApp) {
     if (!confirm(`Delete "${r.title}"?`)) return
     setDeletingId(r.id)
@@ -225,7 +325,7 @@ export default function RemindersPageClient({ initialReminders, applications, us
   const { overdue, today, upcoming, completed } = classify(reminders)
   const activeCount = overdue.length + today.length + upcoming.length
 
-  const sharedCardProps = { togglingId, deletingId, onToggle: handleToggle, onEdit: handleEdit, onDelete: handleDelete }
+  const sharedCardProps = { togglingId, deletingId, onToggle: handleToggle, onEdit: handleEdit, onDelete: handleDelete, onSnooze: handleSnooze }
 
   return (
     <AppShell userName={userName}>

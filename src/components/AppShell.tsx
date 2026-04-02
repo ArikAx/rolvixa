@@ -35,6 +35,7 @@ const BOTTOM_NAV = [
 const MORE_ITEMS = [
   { icon: Bell, label: 'Reminders', path: '/reminders' },
   { icon: BarChart3, label: 'Analytics', path: '/analytics' },
+  { icon: Bell, label: 'Notification History', path: '/notifications/history' },
   { icon: Shield, label: 'Security & Settings', path: '/account/security' },
   { icon: HelpCircle, label: 'Help & Feedback', path: '/help' },
 ]

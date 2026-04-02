@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { sendReminderEmail, sendReminderDigestEmail, isUrgentReminder } from '@/lib/email'
+import { sendReminderEmail, sendReminderDigestEmail } from '@/lib/email'
+import { classifyUrgency } from '@/lib/notificationHelpers'
 
 const db = prisma as any
 
@@ -26,35 +27,53 @@ async function markManySent(ids: string[], now: Date) {
   await db.reminder.updateMany({ where: { id: { in: ids } }, data: { notificationSentAt: now } })
 }
 
-async function sendIndividual(r: ReminderRow, now: Date): Promise<void> {
-  await sendReminderEmail({
-    to:          r.user.email,
-    name:        r.user.name,
-    id:          r.id,
-    title:       r.title,
-    type:        r.type,
-    dueAt:       r.dueAt,
-    notes:       r.notes,
-    application: r.application,
-  })
-  await markSent(r.id, now)
+async function logNotification(reminderId: string, channel: string, status: string, detail?: string) {
+  try {
+    await db.notificationLog.create({ data: { reminderId, channel, status, detail } })
+  } catch { /* reminder may have been deleted */ }
 }
 
-async function sendDigest(reminders: ReminderRow[], now: Date): Promise<void> {
-  const user = reminders[0].user
-  await sendReminderDigestEmail({
-    to:        user.email,
-    name:      user.name,
-    reminders: reminders.map(r => ({
+async function sendIndividual(r: ReminderRow, now: Date): Promise<void> {
+  try {
+    await sendReminderEmail({
+      to:          r.user.email,
+      name:        r.user.name,
       id:          r.id,
       title:       r.title,
       type:        r.type,
       dueAt:       r.dueAt,
       notes:       r.notes,
       application: r.application,
-    })),
-  })
-  await markManySent(reminders.map(r => r.id), now)
+    })
+    await markSent(r.id, now)
+    await logNotification(r.id, 'email', 'sent')
+  } catch (err) {
+    await logNotification(r.id, 'email', 'failed', String(err))
+    throw err
+  }
+}
+
+async function sendDigest(reminders: ReminderRow[], now: Date): Promise<void> {
+  const user = reminders[0].user
+  try {
+    await sendReminderDigestEmail({
+      to:        user.email,
+      name:      user.name,
+      reminders: reminders.map(r => ({
+        id:          r.id,
+        title:       r.title,
+        type:        r.type,
+        dueAt:       r.dueAt,
+        notes:       r.notes,
+        application: r.application,
+      })),
+    })
+    await markManySent(reminders.map(r => r.id), now)
+    for (const r of reminders) await logNotification(r.id, 'email_digest', 'sent')
+  } catch (err) {
+    for (const r of reminders) await logNotification(r.id, 'email_digest', 'failed', String(err))
+    throw err
+  }
 }
 
 async function processUser(reminders: ReminderRow[], now: Date): Promise<number> {
@@ -72,8 +91,8 @@ async function processUser(reminders: ReminderRow[], now: Date): Promise<number>
   }
 
   // DIGEST_AND_URGENT (default): urgent types get individual emails, rest get digest
-  const urgent = reminders.filter(r => isUrgentReminder(r.type))
-  const rest   = reminders.filter(r => !isUrgentReminder(r.type))
+  const urgent = reminders.filter(r => classifyUrgency(r.type, r.dueAt) === 'urgent')
+  const rest   = reminders.filter(r => classifyUrgency(r.type, r.dueAt) !== 'urgent')
   let count = 0
 
   for (const r of urgent) { await sendIndividual(r, now); count++ }
@@ -86,9 +105,8 @@ async function processUser(reminders: ReminderRow[], now: Date): Promise<number>
 export async function GET(req: NextRequest) {
  
   const cronSecret = process.env.CRON_SECRET
-  // const cronSecret = process.env.CRON_SECRET
   if (cronSecret && req.headers.get('authorization') !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: `Unauthorized ${cronSecret}` }, { status: 401 })
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   const now = new Date()
