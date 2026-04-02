@@ -203,13 +203,44 @@ export function hasSpecificTime(dueAt: Date): boolean {
   return !(dueAt.getUTCHours() === 23 && dueAt.getUTCMinutes() === 59)
 }
 
+function calFmt(d: Date) {
+  return d.toISOString().replaceAll(/[-:.]/g, '').slice(0, 15) + 'Z'
+}
+
 function googleCalendarUrl(title: string, dueAt: Date, details: string): string {
-  const fmt = (d: Date) => d.toISOString().replaceAll(/[-:.]/g, '').slice(0, 15) + 'Z'
   const end = new Date(dueAt.getTime() + 60 * 60 * 1000)
   return `https://calendar.google.com/calendar/render?action=TEMPLATE` +
     `&text=${encodeURIComponent(title)}` +
-    `&dates=${fmt(dueAt)}/${fmt(end)}` +
+    `&dates=${calFmt(dueAt)}/${calFmt(end)}` +
     `&details=${encodeURIComponent(details)}`
+}
+
+function icsDataUri(title: string, dueAt: Date, details: string): string {
+  const end = new Date(dueAt.getTime() + 60 * 60 * 1000)
+  const uid = `${calFmt(dueAt)}-${Date.now()}@rolvixa.app`
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Rolvixa//Reminders//EN',
+    'BEGIN:VEVENT',
+    `DTSTART:${calFmt(dueAt)}`,
+    `DTEND:${calFmt(end)}`,
+    `SUMMARY:${title}`,
+    'DESCRIPTION:' + details.replaceAll('\n', String.raw`\n`),
+    `UID:${uid}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n')
+  return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`
+}
+
+function calendarLinks(title: string, dueAt: Date, details: string): { html: string; text: string } {
+  const gcal = googleCalendarUrl(title, dueAt, details)
+  const ics = icsDataUri(title, dueAt, details)
+  const style = 'font-size:11px;color:#7c3aed;white-space:nowrap'
+  const html = `<a href="${gcal}" style="${style}">Google</a> &middot; <a href="${ics}" style="${style}">Apple/Outlook</a>`
+  const text = `Google Calendar: ${gcal}`
+  return { html, text }
 }
 
 function esc(s: string) {
@@ -250,8 +281,9 @@ export async function sendReminderEmail(opts: {
     : ''
 
   const calDetails = application ? `${application.companyName} — ${application.jobTitle}` : (notes ?? '')
-  const calLink = (isUrgentReminder(type) && time)
-    ? `<div style="text-align:center;margin-top:12px"><a href="${googleCalendarUrl(title, dueAt, calDetails)}" style="font-size:13px;color:#7c3aed;">+ Add to Google Calendar</a></div>`
+  const cal = (isUrgentReminder(type) && time) ? calendarLinks(title, dueAt, calDetails) : null
+  const calLink = cal
+    ? `<div style="text-align:center;margin-top:12px;font-size:13px;">Add to calendar: ${cal.html}</div>`
     : ''
 
   const html = htmlTemplate(
@@ -291,9 +323,8 @@ function renderDigestRow(r: DigestReminder): { html: string; text: string } {
   const timeStr = time ? `<span style="color:#6b7280;font-size:12px;margin-left:6px">${time}</span>` : ''
   const appStr = r.application ? `<div style="font-size:12px;color:#6b7280;margin-top:1px">${esc(r.application.companyName)}</div>` : ''
   const calDetails = r.application ? `${r.application.companyName} — ${r.application.jobTitle}` : ''
-  const calLink = (isUrgentReminder(r.type) && time)
-    ? ` <a href="${googleCalendarUrl(r.title, r.dueAt, calDetails)}" style="font-size:11px;color:#7c3aed;margin-left:8px;white-space:nowrap">+ Calendar</a>`
-    : ''
+  const cal = (isUrgentReminder(r.type) && time) ? calendarLinks(r.title, r.dueAt, calDetails) : null
+  const calLink = cal ? ` <span style="margin-left:8px">${cal.html}</span>` : ''
   const html = `<tr><td style="padding:5px 0;vertical-align:top"><span style="font-size:14px;color:#111827;font-weight:500">${esc(r.title)}</span>${timeStr}${calLink}${appStr}</td></tr>`
   const textTime = time ? ` at ${time}` : ''
   const textApp = r.application ? ` (${r.application.companyName})` : ''
