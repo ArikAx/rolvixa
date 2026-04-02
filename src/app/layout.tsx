@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { SessionProvider } from 'next-auth/react'
 import { Analytics } from '@vercel/analytics/next'
+import NotificationProvider from '@/components/NotificationProvider'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -13,7 +14,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en">
       <body className="min-h-screen bg-background">
         <SessionProvider>
-          {children}
+          <NotificationProvider>
+            {children}
+          </NotificationProvider>
         </SessionProvider>
         <Analytics />
       </body>

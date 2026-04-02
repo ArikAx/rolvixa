@@ -3,8 +3,10 @@
 import { useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { Bell } from 'lucide-react'
 import PasswordInput from '@/components/auth/PasswordInput'
 import PasswordStrength from '@/components/auth/PasswordStrength'
+import { useNotifications } from '@/components/NotificationProvider'
 
 type ReminderEmailMode = 'INDIVIDUAL' | 'DIGEST' | 'DIGEST_AND_URGENT' | 'NONE'
 
@@ -269,6 +271,8 @@ export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, 
         <h2 className="text-base font-semibold text-foreground mb-1">Notifications</h2>
         <p className="text-sm text-muted-foreground mb-5">Choose how you want to be notified about reminders.</p>
 
+        {/* Email mode */}
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">Email</p>
         <fieldset disabled={notifSaving} className="space-y-3">
           {REMINDER_EMAIL_OPTIONS.map(opt => (
             <label
@@ -294,7 +298,96 @@ export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, 
           ))}
         </fieldset>
         {notifSaved && <p className="text-xs text-emerald-500 mt-3">Preferences saved.</p>}
+
+        {/* Browser notifications */}
+        <BrowserNotifSection />
       </div>
+    </div>
+  )
+}
+
+// ── Browser Notifications Sub-section ──────────────────────────────────────
+
+function BrowserNotifSection() {
+  const { permission, enabled, requestPermission, sendTest } = useNotifications()
+  const [toggling, setToggling] = useState(false)
+
+  const unsupported = permission === 'unsupported'
+  const denied = permission === 'denied'
+  const granted = permission === 'granted'
+
+  async function handleToggle() {
+    if (!granted) {
+      await requestPermission()
+      return
+    }
+    setToggling(true)
+    try {
+      await fetch('/api/account/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ browserNotifEnabled: !enabled }),
+      })
+      window.location.reload()
+    } finally {
+      setToggling(false)
+    }
+  }
+
+  return (
+    <div className="mt-6 pt-6 border-t border-border">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">Browser</p>
+
+      {unsupported ? (
+        <p className="text-sm text-muted-foreground">Browser notifications are not supported in this browser.</p>
+      ) : denied ? (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+          <p className="text-sm text-foreground font-medium">Notifications blocked</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Your browser has blocked notifications for this site. To re-enable, click the lock icon in your address bar and allow notifications.
+          </p>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-foreground flex items-center gap-2">
+              <Bell className="h-3.5 w-3.5" />
+              Browser notifications
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {granted && enabled
+                ? 'Get notified for interviews and timed tasks'
+                : 'Notify for urgent reminders like interviews'}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={toggling}
+            onClick={handleToggle}
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-60 ${
+              granted && enabled ? 'bg-primary' : 'bg-muted-foreground/30'
+            }`}
+            role="switch"
+            aria-checked={granted && enabled}
+          >
+            <span
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ${
+                granted && enabled ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
+        </div>
+      )}
+
+      {granted && enabled && (
+        <button
+          type="button"
+          onClick={sendTest}
+          className="mt-3 text-xs text-primary hover:underline"
+        >
+          Send test notification
+        </button>
+      )}
     </div>
   )
 }
