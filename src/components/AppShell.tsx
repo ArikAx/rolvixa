@@ -98,7 +98,7 @@ export default function AppShell({ userName, children }: AppShellProps) {
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-white transition"
           >
             <Shield className="h-[18px] w-[18px] shrink-0" />
-            <span>Security</span>
+            <span>Security & Settings</span>
           </Link>
 
           {/* Help */}
