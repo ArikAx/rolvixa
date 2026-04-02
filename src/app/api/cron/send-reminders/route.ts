@@ -83,7 +83,7 @@ async function processUser(reminders: ReminderRow[], now: Date): Promise<number>
 export async function GET(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET
   if (cronSecret && req.headers.get('authorization') !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: 'Unauthorized ${cronSecret}' }, { status: 401 })
   }
 
   const now = new Date()
