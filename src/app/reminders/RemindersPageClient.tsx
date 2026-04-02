@@ -181,7 +181,7 @@ function ReminderCard({ r, onToggle, onEdit, onDelete, onSnooze, togglingId, del
       </div>
 
       {/* Actions */}
-      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
+      <div className="flex gap-1 opacity-100 group-hover:opacity-100 transition shrink-0">
         {/* Snooze */}
         {!r.completed && (
           <div className="relative">
