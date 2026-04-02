@@ -21,7 +21,7 @@ interface Props {
   reminderEmailMode: ReminderEmailMode
 }
 
-export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, emailVerified, reminderEmailEnabled: initialReminderEmailEnabled }: Props) {
+export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, emailVerified, reminderEmailMode: initialReminderEmailMode }: Props) {
   const { update } = useSession()
   const router = useRouter()
 
@@ -46,19 +46,19 @@ export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, 
   const [mfaLoading, setMfaLoading] = useState(false)
 
   // Notification preferences
-  const [reminderEmail, setReminderEmail] = useState(initialReminderEmailEnabled)
+  const [emailMode, setEmailMode] = useState<ReminderEmailMode>(initialReminderEmailMode)
   const [notifSaving, setNotifSaving] = useState(false)
   const [notifSaved, setNotifSaved] = useState(false)
 
-  async function handleToggleReminderEmail(enabled: boolean) {
-    setReminderEmail(enabled)
+  async function handleChangeEmailMode(mode: ReminderEmailMode) {
+    setEmailMode(mode)
     setNotifSaving(true)
     setNotifSaved(false)
     try {
       await fetch('/api/account/notifications', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reminderEmailEnabled: enabled }),
+        body: JSON.stringify({ reminderEmailMode: mode }),
       })
       setNotifSaved(true)
       setTimeout(() => setNotifSaved(false), 2500)
@@ -269,24 +269,30 @@ export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, 
         <h2 className="text-base font-semibold text-foreground mb-1">Notifications</h2>
         <p className="text-sm text-muted-foreground mb-5">Choose how you want to be notified about reminders.</p>
 
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium text-foreground">Reminder emails</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Receive an email when a reminder is due</p>
-          </div>
-          <button
-            type="button"
-            disabled={notifSaving}
-            onClick={() => handleToggleReminderEmail(!reminderEmail)}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-60 ${reminderEmail ? 'bg-primary' : 'bg-muted-foreground/30'}`}
-            role="switch"
-            aria-checked={reminderEmail}
-          >
-            <span
-              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ${reminderEmail ? 'translate-x-5' : 'translate-x-0'}`}
-            />
-          </button>
-        </div>
+        <fieldset disabled={notifSaving} className="space-y-3">
+          {REMINDER_EMAIL_OPTIONS.map(opt => (
+            <label
+              key={opt.value}
+              aria-label={opt.label}
+              className={`flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition ${
+                emailMode === opt.value ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/30'
+              }`}
+            >
+              <input
+                type="radio"
+                name="emailMode"
+                value={opt.value}
+                checked={emailMode === opt.value}
+                onChange={() => handleChangeEmailMode(opt.value)}
+                className="mt-0.5 accent-primary"
+              />
+              <div>
+                <p className="text-sm font-medium text-foreground">{opt.label}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{opt.description}</p>
+              </div>
+            </label>
+          ))}
+        </fieldset>
         {notifSaved && <p className="text-xs text-emerald-500 mt-3">Preferences saved.</p>}
       </div>
     </div>
