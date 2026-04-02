@@ -215,31 +215,12 @@ function googleCalendarUrl(title: string, dueAt: Date, details: string): string 
     `&details=${encodeURIComponent(details)}`
 }
 
-function icsDataUri(title: string, dueAt: Date, details: string): string {
-  const end = new Date(dueAt.getTime() + 60 * 60 * 1000)
-  const uid = `${calFmt(dueAt)}-${Date.now()}@rolvixa.app`
-  const ics = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Rolvixa//Reminders//EN',
-    'BEGIN:VEVENT',
-    `DTSTART:${calFmt(dueAt)}`,
-    `DTEND:${calFmt(end)}`,
-    `SUMMARY:${title}`,
-    'DESCRIPTION:' + details.replaceAll('\n', String.raw`\n`),
-    `UID:${uid}`,
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].join('\r\n')
-  return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`
-}
-
-function calendarLinks(title: string, dueAt: Date, details: string): { html: string; text: string } {
+function calendarLinks(reminderId: string, title: string, dueAt: Date, details: string): { html: string; text: string } {
   const gcal = googleCalendarUrl(title, dueAt, details)
-  const ics = icsDataUri(title, dueAt, details)
+  const icsUrl = `${APP_URL}/api/reminders/${reminderId}/ics`
   const style = 'font-size:11px;color:#7c3aed;white-space:nowrap'
-  const html = `<a href="${gcal}" style="${style}">Google</a> &middot; <a href="${ics}" style="${style}">Apple/Outlook</a>`
-  const text = `Google Calendar: ${gcal}`
+  const html = `<a href="${gcal}" style="${style}">Google</a> &middot; <a href="${icsUrl}" style="${style}">Apple/Outlook</a>`
+  const text = `Google: ${gcal}\nApple/Outlook: ${icsUrl}`
   return { html, text }
 }
 
@@ -261,13 +242,14 @@ const SETTINGS_FOOTER = `To manage your notification preferences, visit your <a 
 export async function sendReminderEmail(opts: {
   to: string
   name: string | null
+  id: string
   title: string
   type: string
   dueAt: Date
   notes: string | null
   application: { companyName: string; jobTitle: string } | null
 }): Promise<void> {
-  const { to, name, title, type, dueAt, notes, application } = opts
+  const { to, name, id, title, type, dueAt, notes, application } = opts
   const hi = name ? `Hi ${name},` : 'Hi,'
   const typeLabel = REMINDER_TYPE_LABELS[type] ?? 'Reminder'
   const { date, time } = fmtDue(dueAt)
@@ -281,7 +263,7 @@ export async function sendReminderEmail(opts: {
     : ''
 
   const calDetails = application ? `${application.companyName} — ${application.jobTitle}` : (notes ?? '')
-  const cal = (isUrgentReminder(type) && time) ? calendarLinks(title, dueAt, calDetails) : null
+  const cal = (isUrgentReminder(type) && time) ? calendarLinks(id, title, dueAt, calDetails) : null
   const calLink = cal
     ? `<div style="text-align:center;margin-top:12px;font-size:13px;">Add to calendar: ${cal.html}</div>`
     : ''
@@ -311,6 +293,7 @@ export async function sendReminderEmail(opts: {
 // ─── Daily digest email ───────────────────────────────────────────────────────
 
 type DigestReminder = {
+  id: string
   title: string
   type: string
   dueAt: Date
@@ -323,7 +306,7 @@ function renderDigestRow(r: DigestReminder): { html: string; text: string } {
   const timeStr = time ? `<span style="color:#6b7280;font-size:12px;margin-left:6px">${time}</span>` : ''
   const appStr = r.application ? `<div style="font-size:12px;color:#6b7280;margin-top:1px">${esc(r.application.companyName)}</div>` : ''
   const calDetails = r.application ? `${r.application.companyName} — ${r.application.jobTitle}` : ''
-  const cal = (isUrgentReminder(r.type) && time) ? calendarLinks(r.title, r.dueAt, calDetails) : null
+  const cal = (isUrgentReminder(r.type) && time) ? calendarLinks(r.id, r.title, r.dueAt, calDetails) : null
   const calLink = cal ? ` <span style="margin-left:8px">${cal.html}</span>` : ''
   const html = `<tr><td style="padding:5px 0;vertical-align:top"><span style="font-size:14px;color:#111827;font-weight:500">${esc(r.title)}</span>${timeStr}${calLink}${appStr}</td></tr>`
   const textTime = time ? ` at ${time}` : ''

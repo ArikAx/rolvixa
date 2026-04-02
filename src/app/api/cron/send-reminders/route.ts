@@ -30,6 +30,7 @@ async function sendIndividual(r: ReminderRow, now: Date): Promise<void> {
   await sendReminderEmail({
     to:          r.user.email,
     name:        r.user.name,
+    id:          r.id,
     title:       r.title,
     type:        r.type,
     dueAt:       r.dueAt,
@@ -45,6 +46,7 @@ async function sendDigest(reminders: ReminderRow[], now: Date): Promise<void> {
     to:        user.email,
     name:      user.name,
     reminders: reminders.map(r => ({
+      id:          r.id,
       title:       r.title,
       type:        r.type,
       dueAt:       r.dueAt,
