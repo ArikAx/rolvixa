@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma'
 const db = prisma as any
 
 const schema = z.object({
-  reminderEmailEnabled: z.boolean(),
+  reminderEmailMode: z.enum(['INDIVIDUAL', 'DIGEST', 'DIGEST_AND_URGENT', 'NONE']),
 })
 
 export async function PATCH(req: NextRequest) {
@@ -23,7 +23,7 @@ export async function PATCH(req: NextRequest) {
 
   await db.user.update({
     where: { id: session.user.id },
-    data:  { reminderEmailEnabled: parsed.data.reminderEmailEnabled },
+    data:  { reminderEmailMode: parsed.data.reminderEmailMode },
   })
 
   return NextResponse.json({ success: true })

@@ -6,10 +6,19 @@ import { useRouter } from 'next/navigation'
 import PasswordInput from '@/components/auth/PasswordInput'
 import PasswordStrength from '@/components/auth/PasswordStrength'
 
+type ReminderEmailMode = 'INDIVIDUAL' | 'DIGEST' | 'DIGEST_AND_URGENT' | 'NONE'
+
+const REMINDER_EMAIL_OPTIONS: { value: ReminderEmailMode; label: string; description: string }[] = [
+  { value: 'DIGEST_AND_URGENT', label: 'Smart (recommended)', description: 'One digest per day + individual emails for interviews' },
+  { value: 'DIGEST',            label: 'Daily digest only',   description: 'One summary email per day with all reminders grouped' },
+  { value: 'INDIVIDUAL',        label: 'One per reminder',    description: 'Separate email for every reminder' },
+  { value: 'NONE',              label: 'No emails',           description: 'Reminders are only visible inside the app' },
+]
+
 interface Props {
   mfaEnabled: boolean
   emailVerified: boolean
-  reminderEmailEnabled: boolean
+  reminderEmailMode: ReminderEmailMode
 }
 
 export default function SecuritySettingsClient({ mfaEnabled: initialMfaEnabled, emailVerified, reminderEmailEnabled: initialReminderEmailEnabled }: Props) {

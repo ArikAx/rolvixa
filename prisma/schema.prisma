@@ -42,7 +42,7 @@ model User {
   geminiApiKey          String?
   feedbackMessages      FeedbackMessage[]
   reminders             Reminder[]
-  reminderEmailEnabled  Boolean           @default(true)
+  reminderEmailMode     String            @default("DIGEST_AND_URGENT")
 
   @@index([email])
 }

@@ -19,7 +19,7 @@ export default async function SecurityPage() {
     }),
     db.user.findUnique({
       where: { id: session.user.id },
-      select: { reminderEmailEnabled: true },
+      select: { reminderEmailMode: true },
     }),
   ])
 
@@ -35,7 +35,7 @@ export default async function SecurityPage() {
         <SecuritySettingsClient
           mfaEnabled={mfaConfig?.enabled ?? false}
           emailVerified={session.user.emailVerified != null}
-          reminderEmailEnabled={user?.reminderEmailEnabled ?? true}
+          reminderEmailMode={user?.reminderEmailMode ?? 'DIGEST_AND_URGENT'}
         />
       </div>
     </AppShell>
