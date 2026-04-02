@@ -22,7 +22,8 @@ export default auth((req) => {
     pathname.startsWith('/reset-password') ||
     pathname.startsWith('/verify-email') ||
     pathname.startsWith('/api/auth') ||
-    pathname.startsWith('/account/security')
+    pathname.startsWith('/account/security')||
+    pathname.startsWith('/api/cron/send-reminders') // Allow cron endpoints without auth (they have their own secret-based auth)
 
   if (isAuthPublic) {
     // Redirect logged-in users away from auth pages (but not /verify-email)
