@@ -183,7 +183,7 @@ function ReminderCard({ r, onToggle, onEdit, onDelete, onSnooze, togglingId, del
       {/* Actions */}
       <div className="flex gap-1 opacity-100 group-hover:opacity-100 transition shrink-0">
         {/* Snooze */}
-        {!r.completed && (
+        {/* {!r.completed && (
           <div className="relative">
             <button
               onClick={() => setSnoozeOpen(v => !v)}
@@ -206,7 +206,7 @@ function ReminderCard({ r, onToggle, onEdit, onDelete, onSnooze, togglingId, del
               </div>
             )}
           </div>
-        )}
+        )} */}
         <button
           onClick={() => onEdit(r)}
           className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition"
