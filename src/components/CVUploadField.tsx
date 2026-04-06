@@ -1,18 +1,35 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { generateThumbnailBlob } from '@/lib/pdfThumbnail'
 
 interface UploadedFile {
   fileUrl: string
   originalFileName: string
   mimeType: string
   fileSize: number
+  thumbnailUrl?: string
 }
 
 interface CVUploadFieldProps {
   onUpload: (data: UploadedFile) => void
   onClear: () => void
   uploaded: UploadedFile | null
+}
+
+async function uploadThumbnail(blob: Blob, baseName: string): Promise<string | null> {
+  try {
+    const form = new FormData()
+    const safe = baseName.replace(/\.pdf$/i, '') || 'cv'
+    form.append('file', new File([blob], `${safe}-thumb.png`, { type: 'image/png' }))
+    form.append('kind', 'thumbnail')
+    const res = await fetch('/api/upload/cv', { method: 'POST', body: form })
+    if (!res.ok) return null
+    const data = await res.json()
+    return data.fileUrl ?? null
+  } catch {
+    return null
+  }
 }
 
 function formatBytes(bytes: number): string {
@@ -55,7 +72,15 @@ export default function CVUploadField({ onUpload, onClear, uploaded }: CVUploadF
         return
       }
 
-      onUpload(data as UploadedFile)
+      // Generate + upload thumbnail in parallel — don't block on failure
+      const thumbBlob = await generateThumbnailBlob(file)
+      let thumbnailUrl: string | undefined
+      if (thumbBlob) {
+        const url = await uploadThumbnail(thumbBlob, file.name)
+        if (url) thumbnailUrl = url
+      }
+
+      onUpload({ ...(data as UploadedFile), thumbnailUrl })
     } catch {
       setError('Upload failed. Please try again.')
     } finally {

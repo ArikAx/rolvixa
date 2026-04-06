@@ -69,11 +69,13 @@ model CVVersion {
   name             String
   targetRole       String?
   fileUrl          String
+  thumbnailUrl     String?
   originalFileName String
   mimeType         String
   fileSize         Int
   notes            String?
   createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @default(now()) @updatedAt
   applications     Application[]
   userId           String?
   user             User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -93,6 +95,9 @@ model Application {
   contactName     String?
   contactEmail    String?
   notes           String?
+  location        String?
+  latitude        Float?
+  longitude       Float?
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
   cvId            String?

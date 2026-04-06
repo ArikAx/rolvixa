@@ -55,12 +55,19 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       )
     }
 
-    const { cvId, applicationDate, ...rest } = parsed.data
+    const { cvId, applicationDate, location, ...rest } = parsed.data
     const updateData: Record<string, unknown> = { ...rest }
 
     if (cvId !== undefined) updateData.cvId = cvId ?? null
     if (applicationDate !== undefined) {
       updateData.applicationDate = applicationDate ? new Date(applicationDate) : null
+    }
+    if (location !== undefined) {
+      updateData.location = location ?? null
+      if (location === null) {
+        updateData.latitude = null
+        updateData.longitude = null
+      }
     }
 
     const application = await db.application.update({

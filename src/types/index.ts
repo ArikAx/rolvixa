@@ -54,11 +54,13 @@ export interface CVVersion {
   name: string
   targetRole: string | null
   fileUrl: string
+  thumbnailUrl: string | null
   originalFileName: string
   mimeType: string
   fileSize: number
   notes: string | null
   createdAt: string
+  updatedAt: string
 }
 
 export type Urgency = 'urgent' | 'standard' | 'passive'
@@ -94,6 +96,9 @@ export interface Application {
   contactName: string | null
   contactEmail: string | null
   notes: string | null
+  location: string | null
+  latitude: number | null
+  longitude: number | null
   createdAt: string
   updatedAt: string
   cvId: string | null

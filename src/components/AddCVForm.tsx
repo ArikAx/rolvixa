@@ -3,17 +3,18 @@
 import { useState } from 'react'
 import CVUploadField from './CVUploadField'
 import CVImportReview from './import/CVImportReview'
-import type { CVImportResult } from '@/types'
+import type { CVImportResult, CVVersion } from '@/types'
 
 interface UploadedFile {
   fileUrl: string
   originalFileName: string
   mimeType: string
   fileSize: number
+  thumbnailUrl?: string
 }
 
 interface AddCVFormProps {
-  onCreated: () => void
+  onCreated: (cv: CVVersion) => void
 }
 
 interface FieldError {
@@ -118,7 +119,7 @@ export default function AddCVForm({ onCreated }: AddCVFormProps) {
       setUploadedFile(null)
       setErrors({})
       setExtractState({ step: 'idle' })
-      onCreated()
+      onCreated(data as CVVersion)
     } catch {
       setServerError('Something went wrong. Please try again.')
     } finally {

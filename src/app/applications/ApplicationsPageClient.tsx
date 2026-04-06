@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, Plus, Filter, X, Bell } from 'lucide-react'
 import { Application, ApplicationFilters, ApplicationStatus, CVVersion, STATUS_OPTIONS, ReminderType } from '@/types'
@@ -10,6 +10,7 @@ import FiltersBar from '@/components/FiltersBar'
 import EditApplicationModal from '@/components/EditApplicationModal'
 import AddApplicationForm from '@/components/AddApplicationForm'
 import AddReminderModal from '@/components/AddReminderModal'
+import ApplicationMap from '@/components/ApplicationMap'
 import { getPresetsForStatus, buildPresetDueAt, buildPresetTitle, ReminderPreset } from '@/lib/reminderPresets'
 
 const EMPTY_FILTERS: ApplicationFilters = { search: '', workType: '', status: '', cvId: '' }
@@ -48,6 +49,7 @@ interface Props {
 
 export default function ApplicationsPageClient({ initialApplications, initialCVs, userName }: Props) {
   const router = useRouter()
+  const [applications, setApplications] = useState<Application[]>(initialApplications)
   const [search, setSearch] = useState('')
   const [activeStatusFilter, setActiveStatusFilter] = useState('All')
   const [filters, setFilters] = useState<ApplicationFilters>(EMPTY_FILTERS)
@@ -60,10 +62,13 @@ export default function ApplicationsPageClient({ initialApplications, initialCVs
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null)
   const [applyingPreset, setApplyingPreset] = useState<string | null>(null)
 
+  // Sync when server data changes (e.g. after router.refresh)
+  useEffect(() => { setApplications(initialApplications) }, [initialApplications])
+
   function refresh() { router.refresh() }
 
   const filtered = useMemo(() => {
-    return initialApplications.filter((app) => {
+    return applications.filter((app) => {
       if (search) {
         const q = search.toLowerCase()
         if (!app.companyName.toLowerCase().includes(q) && !app.jobTitle.toLowerCase().includes(q)) return false
@@ -74,7 +79,7 @@ export default function ApplicationsPageClient({ initialApplications, initialCVs
       if (filters.cvId && filters.cvId !== 'none' && app.cvId !== filters.cvId) return false
       return true
     })
-  }, [initialApplications, search, activeStatusFilter, filters])
+  }, [applications, search, activeStatusFilter, filters])
 
   async function handleStatusChange(id: string, status: ApplicationStatus) {
     await fetch(`/api/applications/${id}`, {
@@ -82,11 +87,11 @@ export default function ApplicationsPageClient({ initialApplications, initialCVs
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
     })
-    refresh()
+    setApplications(prev => prev.map(a => a.id === id ? { ...a, status } : a))
 
     const presets = getPresetsForStatus(status)
     if (presets.length > 0) {
-      const app = initialApplications.find(a => a.id === id)
+      const app = applications.find(a => a.id === id)
       if (app) {
         setSuggestion({ appId: id, companyName: app.companyName, newStatus: status, presets })
       }
@@ -133,7 +138,7 @@ export default function ApplicationsPageClient({ initialApplications, initialCVs
     setDeletingId(app.id)
     try {
       await fetch(`/api/applications/${app.id}`, { method: 'DELETE' })
-      refresh()
+      setApplications(prev => prev.filter(a => a.id !== app.id))
     } finally {
       setDeletingId(null)
     }
@@ -147,7 +152,7 @@ export default function ApplicationsPageClient({ initialApplications, initialCVs
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-foreground">Applications</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">{initialApplications.length} total</p>
+            <p className="text-sm text-muted-foreground mt-0.5">{applications.length} total</p>
           </div>
           <button
             onClick={() => setShowAddModal(true)}
@@ -202,6 +207,9 @@ export default function ApplicationsPageClient({ initialApplications, initialCVs
           </div>
         )}
 
+        {/* Application Map — collapsible overview */}
+        <ApplicationMap applications={filtered} />
+
         {deletingId && <p className="mb-3 text-xs text-muted-foreground">Deleting…</p>}
 
         {/* Table */}
@@ -228,6 +236,7 @@ export default function ApplicationsPageClient({ initialApplications, initialCVs
             cvs={initialCVs}
             onCreated={() => { setShowAddModal(false); refresh() }}
           />
+
         </Modal>
       )}
 
@@ -235,7 +244,9 @@ export default function ApplicationsPageClient({ initialApplications, initialCVs
         application={editingApp}
         cvs={initialCVs}
         onClose={() => setEditingApp(null)}
-        onSaved={refresh}
+        onSaved={(updated) => {
+          setApplications(prev => prev.map(a => a.id === updated.id ? { ...a, ...updated } : a))
+        }}
       />
 
       {/* Suggestion banner */}
@@ -269,7 +280,7 @@ export default function ApplicationsPageClient({ initialApplications, initialCVs
               ))}
               <button
                 onClick={() => {
-                  const app = initialApplications.find(a => a.id === suggestion.appId)
+                  const app = applications.find(a => a.id === suggestion.appId)
                   if (app) handleSetReminder(app)
                   setSuggestion(null)
                 }}

@@ -24,6 +24,7 @@ export const createCVSchema = z.object({
   targetRole: emptyToUndefined,
   notes: emptyToUndefined,
   fileUrl: z.string().url('Invalid file URL'),
+  thumbnailUrl: z.string().url('Invalid thumbnail URL').optional(),
   originalFileName: z.string().min(1, 'File name is required'),
   mimeType: z.string().min(1, 'MIME type is required'),
   fileSize: z.number().positive('File size must be positive'),
@@ -46,6 +47,12 @@ export const createApplicationSchema = z.object({
   contactName: emptyToUndefined,
   contactEmail: optionalEmail,
   notes: emptyToUndefined,
+  location: z.preprocess(
+    (v) => (v === '' ? null : v),
+    z.string().nullable().optional()
+  ),
+  latitude: z.number().min(-90).max(90).optional().nullable(),
+  longitude: z.number().min(-180).max(180).optional().nullable(),
   cvId: z.preprocess(
     (v) => (v === '' || v === null ? undefined : v),
     z.string().optional()

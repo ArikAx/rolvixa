@@ -102,10 +102,10 @@ export default function DashboardClient({
   }, [initialApplications, filters])
 
   const pipelineStages = useMemo(() => {
-    const m: Record<string, number> = { Applied: 0, 'Phone Screen': 0, Interview: 0, Offer: 0 }
+    const m: Record<string, number> = { Applied: 0, 'HR Screen': 0, Interview: 0, Offer: 0 }
     initialApplications.forEach(a => {
       if (a.status === 'APPLIED') m['Applied']++
-      else if (a.status === 'HR') m['Phone Screen']++
+      else if (a.status === 'HR') m['HR Screen']++
       else if (a.status === 'INTERVIEW') m['Interview']++
       else if (a.status === 'OFFER') m['Offer']++
     })

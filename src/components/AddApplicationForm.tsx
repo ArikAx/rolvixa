@@ -47,6 +47,7 @@ export default function AddApplicationForm({ cvs, onCreated, prefill }: AddAppli
     jobLink: prefill?.jobLink ?? '',
     contactName: '',
     contactEmail: '',
+    location: prefill?.location ?? '',
     notes: prefill ? buildInitialNotes(prefill) : '',
   })
   const [errors, setErrors] = useState<FieldError>({})
@@ -128,6 +129,7 @@ export default function AddApplicationForm({ cvs, onCreated, prefill }: AddAppli
           jobLink: form.jobLink.trim() || undefined,
           contactName: form.contactName.trim() || undefined,
           contactEmail: form.contactEmail.trim() || undefined,
+          location: form.location.trim() || undefined,
           notes: form.notes.trim() || undefined,
         }),
       })
@@ -151,7 +153,7 @@ export default function AddApplicationForm({ cvs, onCreated, prefill }: AddAppli
       setForm({
         companyName: '', jobTitle: '', workType: '', cvId: '',
         applicationDate: '', status: 'NEW', customStatus: '', jobLink: '',
-        contactName: '', contactEmail: '', notes: '',
+        contactName: '', contactEmail: '', location: '', notes: '',
       })
       setErrors({})
       onCreated()
@@ -284,6 +286,17 @@ export default function AddApplicationForm({ cvs, onCreated, prefill }: AddAppli
           className={inputCls('jobLink')}
         />
         {errors.jobLink && <p className="form-error">{errors.jobLink}</p>}
+      </div>
+
+      <div>
+        <label className="form-label">Location</label>
+        <input
+          type="text"
+          value={form.location}
+          onChange={(e) => set('location', e.target.value || '')}
+          placeholder="e.g. תל אביב, אלנבי 10 "
+          className="input-field"
+        />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

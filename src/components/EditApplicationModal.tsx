@@ -7,7 +7,7 @@ interface EditApplicationModalProps {
   application: Application | null
   cvs: CVVersion[]
   onClose: () => void
-  onSaved: () => void
+  onSaved: (updated: Application) => void
 }
 
 interface FieldError {
@@ -30,6 +30,7 @@ export default function EditApplicationModal({
     jobLink: '',
     contactName: '',
     contactEmail: '',
+    location: '',
     notes: '',
   })
   const [errors, setErrors] = useState<FieldError>({})
@@ -50,6 +51,7 @@ export default function EditApplicationModal({
         jobLink: application.jobLink ?? '',
         contactName: application.contactName ?? '',
         contactEmail: application.contactEmail ?? '',
+        location: application.location ?? '',
         notes: application.notes ?? '',
       })
       setErrors({})
@@ -100,6 +102,7 @@ export default function EditApplicationModal({
           jobLink: form.jobLink.trim() || undefined,
           contactName: form.contactName.trim() || undefined,
           contactEmail: form.contactEmail.trim() || undefined,
+          location: form.location.trim() || null,
           notes: form.notes.trim() || undefined,
         }),
       })
@@ -120,7 +123,7 @@ export default function EditApplicationModal({
         return
       }
 
-      onSaved()
+      onSaved(data as Application)
       onClose()
     } catch {
       setServerError('Something went wrong. Please try again.')
@@ -270,6 +273,17 @@ export default function EditApplicationModal({
               className={inputCls('jobLink')}
             />
             {errors.jobLink && <p className="form-error">{errors.jobLink}</p>}
+          </div>
+
+          <div>
+            <label className="form-label">Location</label>
+            <input
+              type="text"
+              value={form.location}
+              onChange={(e) => set('location', e.target.value)}
+              placeholder="e.g. Berlin, Germany"
+              className="input-field"
+            />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

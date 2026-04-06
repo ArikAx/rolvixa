@@ -312,8 +312,10 @@ export default function RemindersPageClient({ initialReminders, applications, us
     if (!confirm(`Delete "${r.title}"?`)) return
     setDeletingId(r.id)
     try {
-      await fetch(`/api/reminders/${r.id}`, { method: 'DELETE' })
-      refresh()
+      const res = await fetch(`/api/reminders/${r.id}`, { method: 'DELETE' })
+      if (res.ok) {
+        setReminders(prev => prev.filter(x => x.id !== r.id))
+      }
     } finally { setDeletingId(null) }
   }
 
