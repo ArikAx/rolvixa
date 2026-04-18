@@ -17,11 +17,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SessionProvider>
           <NotificationProvider>
             {children}
+            <SpeedInsights />
           </NotificationProvider>
         </SessionProvider>
         <Analytics />
       </body>
-      <SpeedInsights />
     </html>
   )
 }
