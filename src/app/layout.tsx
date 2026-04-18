@@ -3,6 +3,7 @@ import { SessionProvider } from 'next-auth/react'
 import { Analytics } from '@vercel/analytics/next'
 import NotificationProvider from '@/components/NotificationProvider'
 import './globals.css'
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 export const metadata: Metadata = {
   title: 'Rolvixa',
@@ -20,6 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </SessionProvider>
         <Analytics />
       </body>
+      <SpeedInsights />
     </html>
   )
 }
