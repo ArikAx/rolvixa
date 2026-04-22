@@ -7,173 +7,235 @@ datasource db {
   provider = "postgresql"
 }
 
+enum ReminderType {
+  FOLLOW_UP
+  INTERVIEW
+  TASK
+  MESSAGE
+  CHECK_IN
+  CV_UPDATE
+  GENERAL
+}
+
+enum NotificationMethod {
+  IN_APP
+  EMAIL
+  BROWSER
+  NONE
+}
+
 model User {
-  id                  String              @id @default(cuid())
-  name                String?
-  email               String?
-  passwordHash        String?
-  createdAt           DateTime            @db.Timestamp(6)
-  updatedAt           DateTime            @updatedAt @db.Timestamp(6)
-  emailVerified       DateTime?           @db.Timestamp(6)
-  lockedUntil         DateTime?           @db.Timestamp(6)
-  geminiApiKey        String?
-  reminderEmailMode   String?
-  browserNotifEnabled Boolean?
-  applications        Application[]
-  cvVersions          CVVersion[]
-  feedbackMessages    FeedbackMessage[]
-  reminders           Reminder[]
-  securityEvents      SecurityEvent[]
-  smartImports        SmartImport[]
-  verificationTokens  VerificationToken[]
+  id                 String              @id @default(cuid())
+  name               String?
+  email              String              @unique
+  passwordHash       String
+  emailVerified      DateTime?
+  lockedUntil        DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  applications       Application[]
+  cvVersions         CVVersion[]
+  verificationTokens VerificationToken[]
+  securityEvents     SecurityEvent[]
+  mfaConfig          MfaConfig?
+  smartImports       SmartImport[]
+  geminiApiKey          String?
+  feedbackMessages      FeedbackMessage[]
+  reminders             Reminder[]
+  reminderEmailMode     String            @default("DIGEST_AND_URGENT")
+  browserNotifEnabled   Boolean           @default(false)
+
+  @@index([email])
 }
 
 model FeedbackMessage {
   id        String   @id @default(cuid())
-  userId    String?
-  email     String?
-  subject   String?
-  message   String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email     String
+  subject   String
+  message   String
   ip        String?
   userAgent String?
-  createdAt DateTime @db.Timestamp(6)
-  user      User?    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt DateTime @default(now())
 
   @@index([userId])
+  @@index([email])
+  @@index([createdAt])
 }
 
 model CVVersion {
   id               String        @id @default(cuid())
-  name             String?
+  name             String
   targetRole       String?
-  fileUrl          String?
-  originalFileName String?
-  mimeType         String?
-  fileSize         BigInt?
-  notes            String?
-  createdAt        DateTime      @db.Timestamp(6)
-  userId           String?
+  fileUrl          String
   thumbnailUrl     String?
-  updatedAt        DateTime      @updatedAt @db.Timestamp(6)
+  originalFileName String
+  mimeType         String
+  fileSize         Int
+  notes            String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @default(now()) @updatedAt
   applications     Application[]
-  user             User?         @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userId           String?
+  user             User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+  @@index([createdAt])
   @@index([userId])
 }
 
 model Application {
-  id              String     @id @default(cuid())
-  companyName     String?
-  jobTitle        String?
-  workType        String?
-  applicationDate DateTime?  @db.Timestamp(6)
+  id              String            @id @default(cuid())
+  companyName     String
+  jobTitle        String
+  workType        String
+  applicationDate DateTime?
+  status          String            @default("APPLIED")
   jobLink         String?
   contactName     String?
   contactEmail    String?
   notes           String?
-  createdAt       DateTime   @db.Timestamp(6)
-  updatedAt       DateTime   @updatedAt @db.Timestamp(6)
-  cvId            String?
-  userId          String?
-  status          String?
-  latitude        Float?
   location        String?
+  latitude        Float?
   longitude       Float?
-  cv              CVVersion? @relation(fields: [cvId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  user            User?      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  cvId            String?
+  cv              CVVersion?        @relation(fields: [cvId], references: [id], onDelete: SetNull)
+  userId          String?
+  user            User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
   reminders       Reminder[]
 
+  @@index([companyName])
+  @@index([jobTitle])
   @@index([status])
+  @@index([workType])
   @@index([cvId])
   @@index([applicationDate])
   @@index([userId])
 }
 
 model Reminder {
-  id                  String            @id @default(cuid())
+  id                  String             @id @default(cuid())
+  userId              String
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   applicationId       String?
-  title               String?
-  completed           Boolean?
-  type                String?
+  application         Application?       @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  title               String
+  type                ReminderType       @default(GENERAL)
+  dueAt               DateTime
   notes               String?
-  createdAt           DateTime          @db.Timestamp(6)
-  updatedAt           DateTime          @updatedAt @db.Timestamp(6)
-  completedAt         DateTime?         @db.Timestamp(6)
-  dueAt               DateTime?         @db.Timestamp(6)
-  notificationMethod  String?
+  notificationMethod  NotificationMethod @default(IN_APP)
   remindBeforeMinutes Int?
-  userId              String?
-  notificationSentAt  DateTime?         @db.Timestamp(6)
-  browserNotifSentAt  DateTime?         @db.Timestamp(6)
-  snoozedUntil        DateTime?         @db.Timestamp(6)
-  urgency             String?
-  notificationLogs    NotificationLog[]
-  application         Application?      @relation(fields: [applicationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  user                User?             @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  urgency                String             @default("standard")
+  completed              Boolean            @default(false)
+  completedAt            DateTime?
+  notificationSentAt     DateTime?
+  browserNotifSentAt     DateTime?
+  snoozedUntil           DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  notificationLogs       NotificationLog[]
 
   @@index([userId])
   @@index([applicationId])
+  @@index([dueAt])
+  @@index([completed])
+  @@index([snoozedUntil])
 }
 
 model VerificationToken {
   id        String    @id @default(cuid())
-  userId    String?
-  tokenHash String?
-  type      String?
-  expiresAt DateTime  @db.Timestamp(6)
-  usedAt    DateTime? @db.Timestamp(6)
-  createdAt DateTime  @db.Timestamp(6)
-  user      User?     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userId    String
+  tokenHash String    @unique
+  type      String    // 'email_verification' | 'password_reset'
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([tokenHash])
+  @@index([expiresAt])
 }
 
 model RateLimit {
   key     String   @id
-  count   Int?
-  resetAt DateTime @db.Timestamp(6)
+  count   Int      @default(1)
+  resetAt DateTime
+
+  @@index([resetAt])
 }
 
 model SecurityEvent {
   id        String   @id @default(cuid())
   userId    String?
-  type      String?
+  type      String
   ip        String?
   userAgent String?
   metadata  Json?
-  createdAt DateTime @db.Timestamp(6)
-  user      User?    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([userId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model MfaConfig {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  totpSecret    String
+  enabled       Boolean  @default(false)
+  recoveryCodes String[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model NotificationLog {
-  id         String    @id @default(cuid())
-  reminderId String?
-  channel    String?
-  status     String?
+  id         String   @id @default(cuid())
+  reminderId String
+  reminder   Reminder @relation(fields: [reminderId], references: [id], onDelete: Cascade)
+  channel    String   // 'email' | 'email_digest' | 'browser'
+  status     String   // 'sent' | 'failed' | 'snoozed'
   detail     String?
-  createdAt  DateTime  @db.Timestamp(6)
-  reminder   Reminder? @relation(fields: [reminderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt  DateTime @default(now())
 
   @@index([reminderId])
+  @@index([createdAt])
+}
+
+enum ImportType {
+  JOB_LINK
+  CV_PDF
+}
+
+enum ImportStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  PARTIAL
+  FAILED
 }
 
 model SmartImport {
-  id               String   @id @default(cuid())
-  userId           String?
-  type             String?
+  id               String       @id @default(cuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type             ImportType
   sourceUrl        String?
   sourceType       String?
   originalFileName String?
-  status           String?
+  status           ImportStatus @default(PENDING)
   extractedData    Json?
   rawText          String?
   warnings         Json?
   errorMessage     String?
-  createdAt        DateTime @db.Timestamp(6)
-  updatedAt        DateTime @updatedAt @db.Timestamp(6)
-  user             User?    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
   @@index([userId])
+  @@index([type])
+  @@index([createdAt])
 }
