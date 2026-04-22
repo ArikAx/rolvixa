@@ -73,6 +73,13 @@ async function sendEmail(to: string, subject: string, html: string, text: string
 
 // ─── Verification email ───────────────────────────────────────────────────────
 
+/**
+ * @description Sends an account verification email containing a tokenized confirmation link.
+ * @param {string} email - Recipient's email address.
+ * @param {string | null} name - Recipient's display name, or null for a generic greeting.
+ * @param {string} token - Verification token appended to the confirmation URL.
+ * @returns {Promise<void>} Resolves once the message has been queued for delivery.
+ */
 export async function sendVerificationEmail(email: string, name: string | null, token: string): Promise<void> {
   const url  = `${APP_URL}/verify-email?token=${token}`
   const hi   = name ? `Hi ${name},` : 'Hi,'
@@ -97,6 +104,12 @@ export async function sendVerificationEmail(email: string, name: string | null, 
 
 // ─── Password reset ───────────────────────────────────────────────────────────
 
+/**
+ * @description Sends a password-reset email with a single-use, time-limited reset link.
+ * @param {string} email - Recipient's email address.
+ * @param {string} token - Reset token appended to the reset URL.
+ * @returns {Promise<void>} Resolves once the message has been queued for delivery.
+ */
 export async function sendPasswordResetEmail(email: string, token: string): Promise<void> {
   const url = `${APP_URL}/reset-password?token=${token}`
 
@@ -120,6 +133,11 @@ export async function sendPasswordResetEmail(email: string, token: string): Prom
 
 // ─── Already registered ───────────────────────────────────────────────────────
 
+/**
+ * @description Notifies a user that someone tried to sign up with their already-registered email.
+ * @param {string} email - Recipient's email address.
+ * @returns {Promise<void>} Resolves once the message has been queued for delivery.
+ */
 export async function sendEmailAlreadyRegistered(email: string): Promise<void> {
   const loginUrl = `${APP_URL}/login`
   const resetUrl = `${APP_URL}/forgot-password`
@@ -146,6 +164,13 @@ export async function sendEmailAlreadyRegistered(email: string): Promise<void> {
 
 // ─── Feedback notification (internal) ────────────────────────────────────────
 
+/**
+ * @description Forwards a user-submitted feedback message to the internal support inbox.
+ * @param {string} name - Sender's display name.
+ * @param {string} email - Sender's reply-to email address.
+ * @param {string} message - Plain-text body of the feedback.
+ * @returns {Promise<void>} Resolves once the message has been queued for delivery.
+ */
 export async function sendFeedbackEmail(name: string, email: string, message: string): Promise<void> {
   const escaped = message.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   await sendEmail(
@@ -156,6 +181,11 @@ export async function sendFeedbackEmail(name: string, email: string, message: st
   )
 }
 
+/**
+ * @description Sends a richly-formatted feedback notification to support, including subject and user ID metadata.
+ * @param {{ senderName: string, senderEmail: string, subject: string, message: string, userId: string }} opts - Feedback payload with sender info, subject line, body, and user identifier.
+ * @returns {Promise<void>} Resolves once the message has been queued for delivery.
+ */
 export async function sendFeedbackNotification(opts: {
   senderName:  string
   senderEmail: string
@@ -193,11 +223,21 @@ const REMINDER_TYPE_LABELS: Record<string, string> = {
   GENERAL: 'General',
 }
 
+/**
+ * @description Determines whether a reminder type is urgent enough to warrant its own email and calendar link (interview events).
+ * @param {string} type - Reminder type code (e.g. "INTERVIEW", "FOLLOW_UP").
+ * @returns {boolean} `true` if the type is INTERVIEW.
+ */
 // Urgent = interview events that deserve their own email + calendar link
 export function isUrgentReminder(type: string): boolean {
   return type === 'INTERVIEW'
 }
 
+/**
+ * @description Detects whether a reminder due-date carries a real user-chosen time (vs. the 23:59 end-of-day fallback).
+ * @param {Date} dueAt - Reminder due timestamp.
+ * @returns {boolean} `true` if the time is anything other than 23:59 UTC.
+ */
 // Specific time = user set a real time (not the 23:59 fallback)
 export function hasSpecificTime(dueAt: Date): boolean {
   return !(dueAt.getUTCHours() === 23 && dueAt.getUTCMinutes() === 59)
@@ -239,6 +279,11 @@ const SETTINGS_FOOTER = `To manage your notification preferences, visit your <a 
 
 // ─── Individual reminder email ────────────────────────────────────────────────
 
+/**
+ * @description Sends a single reminder notification email, optionally including calendar links for urgent timed events.
+ * @param {{ to: string, name: string | null, id: string, title: string, type: string, dueAt: Date, notes: string | null, application: { companyName: string, jobTitle: string } | null }} opts - Reminder payload with recipient, identifier, content, due date, optional notes, and optional linked application.
+ * @returns {Promise<void>} Resolves once the message has been queued for delivery.
+ */
 export async function sendReminderEmail(opts: {
   to: string
   name: string | null
@@ -331,6 +376,11 @@ function buildDigestRows(groups: Map<string, DigestReminder[]>): { html: string;
   return { html, text }
 }
 
+/**
+ * @description Sends a daily digest email summarizing all reminders for one user, grouped by reminder type.
+ * @param {{ to: string, name: string | null, reminders: DigestReminder[] }} opts - Recipient info and the list of reminders to include in the digest.
+ * @returns {Promise<void>} Resolves once the message has been queued (no-op when reminders is empty).
+ */
 export async function sendReminderDigestEmail(opts: {
   to: string
   name: string | null

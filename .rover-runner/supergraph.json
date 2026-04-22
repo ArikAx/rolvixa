@@ -1,0 +1,27 @@
+{
+  "subgraphs": {
+    "Subgraph1": {
+      "path": "/Users/name/Desktop/repos/subgraph",
+      "localUrl": "http://localhost:3000/graphql"
+    },
+    "Subgraph2": {
+      "path": "subgraphs/subgraph2",
+      "localUrl": "http://localhost:3001/graphql"
+    },
+    "Subgraph3": {
+      "path": "subgraphs/subgraph3",
+      "localUrl": "http://localhost:3002/graphql",
+      "devUrl": "https://sampleendpointoverridingstudioconfig.com/graphql"
+    }
+  },
+  "supergraphs": {
+    "Supergraph1": [
+      "Subgraph1",
+      "Subgraph3"
+    ],
+    "Supergraph2": [
+      "Subgraph2",
+      "Subgraph3"
+    ]
+  }
+}

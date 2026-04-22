@@ -6,6 +6,13 @@ const ONSITE_HINTS = /\bon.?site\b|in.?office\b/i
 const CONTRACT_HINTS = /\bcontract\b|\bfreelance\b/i
 const PART_TIME_HINTS = /\bpart.?time\b/i
 
+/**
+ * @description Maps raw employment-type / location / title strings into one of the canonical work-type values (Contract, Part-time, Remote, Hybrid, On-site).
+ * @param {string | null | undefined} employmentType - Raw employment-type field from the source page (e.g. "FULL_TIME", "Contract").
+ * @param {string | null | undefined} location - Raw location string, scanned for remote/hybrid/on-site keywords.
+ * @param {string | null | undefined} title - Raw job title, also scanned for the same keywords.
+ * @returns {string | null} The canonical work-type label, or `null` when no hint matches.
+ */
 /** Map raw employment/location strings to our WORK_TYPES values */
 export function normalizeWorkType(
   employmentType: string | null | undefined,
@@ -21,6 +28,11 @@ export function normalizeWorkType(
   return null
 }
 
+/**
+ * @description Removes HTML tags and decodes common entities, converting block-level breaks (`<br>`, `</p>`, `</li>`) into newlines and collapsing whitespace.
+ * @param {string} html - HTML fragment or document to clean.
+ * @returns {string} Plain-text version with normalized whitespace and decoded entities.
+ */
 /** Strip HTML tags and collapse whitespace */
 export function stripHtml(html: string): string {
   return html
@@ -39,6 +51,12 @@ export function stripHtml(html: string): string {
     .trim()
 }
 
+/**
+ * @description Extracts a company name from a path segment of an ATS URL (Greenhouse/Lever/Ashby pattern), title-casing dashes/underscores.
+ * @param {string} url - Job URL whose pathname contains the company slug.
+ * @param {number} [segmentIndex=0] - Zero-based index of the path segment containing the company slug.
+ * @returns {string | null} Title-cased company name, or `null` when the URL is invalid or the segment is missing.
+ */
 /** Extract company name from a Greenhouse/Lever/Ashby URL path segment */
 export function companyFromPathSegment(url: string, segmentIndex = 0): string | null {
   try {
@@ -51,6 +69,11 @@ export function companyFromPathSegment(url: string, segmentIndex = 0): string | 
   }
 }
 
+/**
+ * @description Scans free text for known technology keywords (frameworks, languages, tools) and returns up to 20 unique matches.
+ * @param {string} text - Description or job-ad text to scan for skills.
+ * @returns {string[]} Deduplicated, capped list of detected skill keywords.
+ */
 /** Extract skills from a description text using common patterns */
 export function extractSkillsFromText(text: string): string[] {
   const skills = new Set<string>()
@@ -64,6 +87,12 @@ export function extractSkillsFromText(text: string): string[] {
   return [...skills].slice(0, 20)
 }
 
+/**
+ * @description Maps a schema.org JobPosting JSON-LD object to our `ExtractedJobData` shape, flattening location parts and stripping HTML from the description.
+ * @param {Record<string, unknown>} data - Raw JSON-LD object with `@type === "JobPosting"`.
+ * @param {string} url - Source URL stored as `jobLink` in the result.
+ * @returns {Partial<ExtractedJobData>} Mapped fields including title, company, location, work type, salary, posted date, and skills.
+ */
 /** Parse a JSON-LD JobPosting object into ExtractedJobData fields */
 export function parseJsonLdJobPosting(
   data: Record<string, unknown>,

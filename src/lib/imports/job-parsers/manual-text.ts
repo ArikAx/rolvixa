@@ -2,8 +2,10 @@ import type { ExtractedJobData } from '@/types'
 import { extractSkillsFromText, normalizeWorkType } from '../normalizers'
 
 /**
- * Parse a job from pasted plain text.
- * Uses line-by-line heuristics — good enough for most copy-pasted job ads.
+ * @description Parses a copy-pasted plain-text job ad using line-by-line heuristics for title, company, location, salary, and skills.
+ * @param {string} text - Plain-text job posting pasted by the user.
+ * @param {string | null | undefined} url - Optional source URL stored in the result as `jobLink`.
+ * @returns {Partial<ExtractedJobData>} Best-effort extracted fields plus warnings when no structured fields could be detected.
  */
 export function parseJobText(
   text: string,

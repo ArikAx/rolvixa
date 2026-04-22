@@ -56,6 +56,11 @@ async function fetchFromNominatim(query: string): Promise<GeoPoint | null> {
   return { lat, lng }
 }
 
+/**
+ * @description Geocodes a free-text location string to lat/lng via Nominatim, with localStorage caching and 1 req/sec throttling.
+ * @param {string} query - Free-text location (e.g. "Berlin, Germany").
+ * @returns {Promise<GeoPoint | null>} The matching coordinates, or `null` when the query is empty or no result was found.
+ */
 export async function geocode(query: string): Promise<GeoPoint | null> {
   const key = normalize(query)
   if (!key) return null

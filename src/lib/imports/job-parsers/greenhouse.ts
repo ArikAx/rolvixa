@@ -2,6 +2,12 @@ import type { ExtractedJobData } from '@/types'
 import { stripHtml, companyFromPathSegment, extractSkillsFromText, normalizeWorkType } from '../normalizers'
 import { load, extractJsonLdJobPosting, pageTitle } from './shared'
 
+/**
+ * @description Parses a Greenhouse-hosted job page, preferring JSON-LD and falling back to Greenhouse-specific CSS selectors.
+ * @param {string} html - Raw HTML of the Greenhouse job page.
+ * @param {string} url - Original job URL, used for company-from-path fallback and `jobLink`.
+ * @returns {Partial<ExtractedJobData>} Extracted fields (title, company, location, description, work type, skills, jobLink).
+ */
 export function parseGreenhouse(html: string, url: string): Partial<ExtractedJobData> {
   const $ = load(html)
 

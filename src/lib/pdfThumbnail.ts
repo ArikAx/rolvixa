@@ -10,6 +10,10 @@ const PDFJS_VERSION = '5.5.207'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let pdfjsPromise: Promise<any> | null = null
 
+/**
+ * @description Lazily loads the pdfjs-dist module from unpkg via a Function-wrapped dynamic import (bypassing Next.js bundling) and configures the worker; cached so repeat calls reuse the same module.
+ * @returns {Promise<any>} The initialized pdfjs module with `GlobalWorkerOptions.workerSrc` set.
+ */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function loadPdfjs(): Promise<any> {
   if (pdfjsPromise) return pdfjsPromise
@@ -23,6 +27,12 @@ export async function loadPdfjs(): Promise<any> {
   return pdfjsPromise
 }
 
+/**
+ * @description Renders the first page of a PDF (from a File or raw ArrayBuffer) into an off-screen canvas and returns a PNG `Blob`.
+ * @param {File | ArrayBuffer} source - PDF source — either a browser `File` or a raw `ArrayBuffer` of the document.
+ * @param {number} [targetWidth=480] - Target width in pixels (height scales proportionally to the page aspect ratio).
+ * @returns {Promise<Blob | null>} A PNG blob of the rendered page, or `null` when rendering fails.
+ */
 /** Render page 1 of a PDF (from a File or ArrayBuffer) into a canvas and return a PNG blob. */
 export async function generateThumbnailBlob(source: File | ArrayBuffer, targetWidth = 480): Promise<Blob | null> {
   try {
@@ -52,6 +62,12 @@ export async function generateThumbnailBlob(source: File | ArrayBuffer, targetWi
   }
 }
 
+/**
+ * @description Renders the first page of a PDF and returns it as a base64 `data:` URL — useful for inline previews without an upload step.
+ * @param {File | ArrayBuffer} source - PDF source — either a browser `File` or a raw `ArrayBuffer` of the document.
+ * @param {number} [targetWidth=480] - Target width in pixels (height scales proportionally).
+ * @returns {Promise<string | null>} A `data:image/png;base64,...` URL, or `null` when rendering or encoding fails.
+ */
 /** Render page 1 directly to a data URL (no upload needed — useful for on-the-fly previews). */
 export async function generateThumbnailDataUrl(source: File | ArrayBuffer, targetWidth = 480): Promise<string | null> {
   const blob = await generateThumbnailBlob(source, targetWidth)

@@ -1,5 +1,10 @@
 import type { JobSourceType } from '@/types'
 
+/**
+ * @description Identifies which ATS / job board a URL belongs to (Greenhouse, Lever, Ashby, Workday, LinkedIn, Glassdoor, generic company site, or unknown).
+ * @param {string} url - Job-posting URL to inspect.
+ * @returns {JobSourceType} Source-type tag used to route to the right parser; `"unknown"` when the URL cannot be parsed.
+ */
 export function detectJobSource(url: string): JobSourceType {
   try {
     const { hostname, pathname } = new URL(url)
@@ -31,10 +36,20 @@ export function detectJobSource(url: string): JobSourceType {
   }
 }
 
+/**
+ * @description Reports whether a source type requires the manual-assist flow because automated scraping is blocked or restricted (LinkedIn, Glassdoor).
+ * @param {JobSourceType} source - Source-type tag returned by `detectJobSource`.
+ * @returns {boolean} `true` when the source needs manual-assist mode.
+ */
 export function isRestrictedSource(source: JobSourceType): boolean {
   return source === 'linkedin_manual' || source === 'glassdoor_manual'
 }
 
+/**
+ * @description Validates a job URL: rejects non-HTTP(S) schemes and any hostname pointing at localhost or RFC1918 / `.local` / `.internal` networks (SSRF guard).
+ * @param {string} url - URL string to validate.
+ * @returns {string | null} A human-readable error message when the URL is rejected, or `null` when valid.
+ */
 export function validateJobUrl(url: string): string | null {
   try {
     const parsed = new URL(url)

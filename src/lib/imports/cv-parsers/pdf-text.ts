@@ -13,6 +13,11 @@ export interface PdfExtractResult {
   warnings: string[]
 }
 
+/**
+ * @description Extracts plain text from a PDF buffer using pdfjs-dist (Node.js); validates magic bytes, caps at 50 pages and 100k characters.
+ * @param {Buffer} buffer - Raw PDF bytes to parse.
+ * @returns {Promise<PdfExtractResult>} Extracted text, page count, an isTextBased flag, and any non-fatal warnings.
+ */
 export async function extractTextFromPdf(buffer: Buffer): Promise<PdfExtractResult> {
   const warnings: string[] = []
 

@@ -22,11 +22,20 @@ export const STATUS_COLORS: Record<string, StatusColor> = {
   OTHER:     { bg: '#6b7280', ring: '#374151', label: 'Other' },
 }
 
+/**
+ * @description Looks up the color triple for a given application status, falling back to OTHER for unknown values.
+ * @param {string} status - Application status code (e.g. "APPLIED", "INTERVIEW").
+ * @returns {StatusColor} The matching color descriptor, or the OTHER fallback.
+ */
 export function colorForStatus(status: string): StatusColor {
   return STATUS_COLORS[status] ?? STATUS_COLORS.OTHER
 }
 
-/** Active = not a terminal state (rejected/ghosted/accepted). */
+/**
+ * @description Returns true when the status represents an in-progress application (not a terminal state).
+ * @param {string} status - Application status code to evaluate.
+ * @returns {boolean} `true` if the status is not REJECTED, GHOSTED, or ACCEPTED.
+ */
 export function isActiveStatus(status: string): boolean {
   return status !== 'REJECTED' && status !== 'GHOSTED' && status !== 'ACCEPTED'
 }

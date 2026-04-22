@@ -79,7 +79,11 @@ function scoreConfidence(data: Partial<ExtractedJobData>): ExtractionConfidence 
   return 'low'
 }
 
-/** Import a job from a public URL */
+/**
+ * @description Imports a job posting from a public URL: validates the URL, detects the source ATS, fetches the page, parses fields, and scores extraction confidence.
+ * @param {string} url - Public job-posting URL.
+ * @returns {Promise<JobImportResult>} Extraction result with mode, source type, parsed data, raw HTML excerpt, warnings, and any error.
+ */
 export async function importFromJobLink(url: string): Promise<JobImportResult> {
   const urlError = validateJobUrl(url)
   if (urlError) {
@@ -171,7 +175,12 @@ export async function importFromJobLink(url: string): Promise<JobImportResult> {
   }
 }
 
-/** Import a job from pasted text */
+/**
+ * @description Parses a job description pasted as plain text, optionally enriched with a source URL for ATS detection.
+ * @param {string} rawText - Plain-text job description provided by the user.
+ * @param {string | null | undefined} url - Optional source URL used to detect the originating ATS.
+ * @returns {JobImportResult} Extraction result with mode, source type, parsed data, raw text, warnings, and any error.
+ */
 export function importFromJobText(
   rawText: string,
   url?: string | null

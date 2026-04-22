@@ -340,6 +340,11 @@ function parseCertifications(lines: string[]): string[] {
 
 // ── Main entry point ──────────────────────────────────────────────────────────
 
+/**
+ * @description Parses the raw text of a CV into structured fields (contact info, summary, skills, experience, education, etc.).
+ * @param {string} rawText - Plain text extracted from a CV PDF.
+ * @returns {ExtractedCVData} Structured CV data with detected sections and any extraction warnings.
+ */
 export function parseCVStructure(rawText: string): ExtractedCVData {
   const sections = splitIntoSections(rawText)
   const sectionMap: Record<string, string[]> = {}

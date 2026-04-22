@@ -2,6 +2,12 @@ import type { ExtractedJobData } from '@/types'
 import { stripHtml, extractSkillsFromText, normalizeWorkType } from '../normalizers'
 import { load, extractJsonLdJobPosting, pageTitle, ogMeta } from './shared'
 
+/**
+ * @description Generic fallback parser for unknown ATS pages: tries JSON-LD first, then heuristics over h1/og:tags/main-content selectors.
+ * @param {string} html - Raw HTML of the job page.
+ * @param {string} url - Original job URL, returned as `jobLink`.
+ * @returns {Partial<ExtractedJobData>} Best-effort extracted fields plus warnings flagging missing values.
+ */
 export function parseGenericHtml(html: string, url: string): Partial<ExtractedJobData> {
   const $ = load(html)
 

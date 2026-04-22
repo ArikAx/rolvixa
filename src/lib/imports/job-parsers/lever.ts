@@ -2,6 +2,12 @@ import type { ExtractedJobData } from '@/types'
 import { stripHtml, companyFromPathSegment, extractSkillsFromText, normalizeWorkType } from '../normalizers'
 import { load, extractJsonLdJobPosting } from './shared'
 
+/**
+ * @description Parses a Lever-hosted job page using JSON-LD when available, otherwise Lever-specific data-qa selectors.
+ * @param {string} html - Raw HTML of the Lever job page.
+ * @param {string} url - Original job URL, used for company-from-path inference and `jobLink`.
+ * @returns {Partial<ExtractedJobData>} Extracted fields (title, company, location, work type, description, skills, jobLink).
+ */
 export function parseLever(html: string, url: string): Partial<ExtractedJobData> {
   const $ = load(html)
 

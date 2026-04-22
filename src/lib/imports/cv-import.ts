@@ -6,7 +6,10 @@ const MAX_PDF_BYTES = 10 * 1024 * 1024 // 10 MB
 const FETCH_TIMEOUT_MS = 15_000
 
 /**
- * Fetch a PDF from Vercel Blob (private store) and extract CV data.
+ * @description Downloads a PDF from a Vercel Blob URL using the supplied auth token, then runs CV extraction on it.
+ * @param {string} fileUrl - Fully-qualified Vercel Blob URL of the source PDF.
+ * @param {string} blobToken - Bearer token used to authenticate against the private blob store.
+ * @returns {Promise<CVImportResult>} Extracted CV data, raw text, and warnings; `success: false` only on fetch failure.
  */
 export async function importCVFromUrl(
   fileUrl: string,
@@ -57,7 +60,11 @@ export async function importCVFromUrl(
   return importCVFromBuffer(buffer)
 }
 
-/** Extract CV data from an already-loaded PDF buffer */
+/**
+ * @description Extracts text and structured CV fields from an in-memory PDF buffer; returns partial success with warnings when text extraction fails (e.g. scanned PDFs).
+ * @param {Buffer} buffer - Raw bytes of the PDF document to parse.
+ * @returns {Promise<CVImportResult>} Structured CV data, raw extracted text, and any warnings (always `success: true`).
+ */
 export async function importCVFromBuffer(buffer: Buffer): Promise<CVImportResult> {
   const { text, isTextBased, warnings: pdfWarnings } = await extractTextFromPdf(buffer)
 

@@ -2,6 +2,12 @@ import type { ExtractedJobData } from '@/types'
 import { stripHtml, extractSkillsFromText, normalizeWorkType } from '../normalizers'
 import { load, extractJsonLdJobPosting, pageTitle, ogMeta } from './shared'
 
+/**
+ * @description Parses a Workday-hosted job page; uses JSON-LD when present and warns when the SPA HTML is too sparse for reliable extraction.
+ * @param {string} html - Raw HTML of the Workday job page (often minimal because it's an SPA shell).
+ * @param {string} url - Original job URL, used for company-from-subdomain inference and `jobLink`.
+ * @returns {Partial<ExtractedJobData>} Extracted fields plus warnings when JS-rendered content is missing.
+ */
 export function parseWorkday(html: string, url: string): Partial<ExtractedJobData> {
   const $ = load(html)
 

@@ -4,6 +4,11 @@ import { prisma } from './prisma'
 
 const db = prisma as any
 
+/**
+ * @description Hashes a plaintext password with Argon2id using NIST-recommended parameters (64 MiB memory, 3 iterations, parallelism 4).
+ * @param {string} password - Plaintext password to hash.
+ * @returns {Promise<string>} The encoded Argon2id hash string suitable for storage.
+ */
 // Argon2id - NIST recommended parameters (Algorithm.Argon2id = 2)
 export async function hashPassword(password: string): Promise<string> {
   return hash(password, {
@@ -15,15 +20,30 @@ export async function hashPassword(password: string): Promise<string> {
   })
 }
 
+/**
+ * @description Verifies a plaintext password against a stored Argon2id hash in constant time.
+ * @param {string} storedHash - Encoded Argon2id hash previously produced by `hashPassword`.
+ * @param {string} password - Plaintext password supplied by the user.
+ * @returns {Promise<boolean>} `true` when the password matches the hash.
+ */
 export async function verifyPassword(storedHash: string, password: string): Promise<boolean> {
   return verify(storedHash, password)
 }
 
+/**
+ * @description Generates a cryptographically secure random token (32 bytes encoded as 64 hex characters).
+ * @returns {string} 64-character lowercase hex token.
+ */
 // Generate a cryptographically secure random token (32 bytes = 64 hex chars)
 export function generateToken(): string {
   return crypto.randomBytes(32).toString('hex')
 }
 
+/**
+ * @description Hashes a token with SHA-256 for safe at-rest storage (one-way; the original token is not recoverable).
+ * @param {string} token - Plaintext token returned to the user (e.g. email verification, password reset).
+ * @returns {string} Hex-encoded SHA-256 digest.
+ */
 // Hash a token for safe storage (SHA-256, non-reversible)
 export function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex')
@@ -34,6 +54,11 @@ const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY
   ? Buffer.from(process.env.ENCRYPTION_KEY, 'hex')
   : null
 
+/**
+ * @description Encrypts a secret with AES-256-GCM using the configured `ENCRYPTION_KEY`; falls back to passthrough when the key is unset (dev only).
+ * @param {string} text - UTF-8 plaintext to encrypt (e.g. a TOTP secret).
+ * @returns {string} Base64-encoded `iv|tag|ciphertext`, or the original text when no key is configured.
+ */
 export function encryptSecret(text: string): string {
   if (!ENCRYPTION_KEY) return text // fallback for dev without key
   const iv = crypto.randomBytes(12)
@@ -43,6 +68,11 @@ export function encryptSecret(text: string): string {
   return Buffer.concat([iv, tag, encrypted]).toString('base64')
 }
 
+/**
+ * @description Reverses `encryptSecret`, decrypting an AES-256-GCM payload; returns the input unchanged when the key is unset or decryption fails.
+ * @param {string} encoded - Base64-encoded payload previously produced by `encryptSecret`.
+ * @returns {string} Decrypted UTF-8 plaintext, or the input string when no key is configured / decryption fails.
+ */
 export function decryptSecret(encoded: string): string {
   if (!ENCRYPTION_KEY) return encoded
   try {
@@ -58,6 +88,13 @@ export function decryptSecret(encoded: string): string {
   }
 }
 
+/**
+ * @description Database-backed sliding-window rate limiter that works across serverless instances; fails open on DB errors so requests are not blocked.
+ * @param {string} key - Unique identifier for the bucket (e.g. `"login:ip:1.2.3.4"`).
+ * @param {number} limit - Maximum number of allowed actions in the window.
+ * @param {number} windowMs - Window length in milliseconds before the counter resets.
+ * @returns {Promise<{ allowed: boolean, remaining: number }>} Whether the request is allowed and how many actions remain in the window.
+ */
 // Database-backed rate limiter (works across serverless instances)
 export async function checkRateLimit(
   key: string,
@@ -94,6 +131,12 @@ export async function checkRateLimit(
   }
 }
 
+/**
+ * @description Persists an audit-log entry for a security-relevant event (fire-and-forget; swallows all errors so audit failures never break the caller).
+ * @param {string} type - Event type label (e.g. `"login_success"`, `"rate_limit_exceeded"`).
+ * @param {{ userId?: string, ip?: string, userAgent?: string, metadata?: Record<string, unknown> }} [options={}] - Optional context: userId, ip, userAgent, and arbitrary JSON metadata.
+ * @returns {Promise<void>} Always resolves, even if the underlying write fails.
+ */
 // Log a security event (fire-and-forget, never throws)
 export async function logSecurityEvent(
   type: string,
@@ -119,6 +162,11 @@ export async function logSecurityEvent(
   }
 }
 
+/**
+ * @description Checks whether a password has appeared in a known breach using the Have-I-Been-Pwned k-anonymity API (only the first 5 SHA-1 hex chars are sent).
+ * @param {string} password - Plaintext password to check.
+ * @returns {Promise<boolean>} `true` when the password is found in HIBP; `false` on miss or any network/API failure (fail open).
+ */
 // Check password against HIBP via k-anonymity (SHA-1 prefix)
 export async function isPasswordBreached(password: string): Promise<boolean> {
   try {
@@ -139,6 +187,11 @@ export async function isPasswordBreached(password: string): Promise<boolean> {
   }
 }
 
+/**
+ * @description Scores password strength using a passphrase-friendly length heuristic and returns a 0–4 score plus a user-facing message.
+ * @param {string} password - Candidate password.
+ * @returns {{ valid: boolean, score: number, message: string }} Validity flag, 0–4 strength score, and a human-readable message.
+ */
 // Validate password strength (length-based, passphrase-friendly)
 export function validatePasswordStrength(password: string): {
   valid: boolean
@@ -153,6 +206,10 @@ export function validatePasswordStrength(password: string): {
   return { valid: true, score: 4, message: 'Very strong' }
 }
 
+/**
+ * @description Generates 10 MFA recovery codes in `XXXX-XXXX-XXXX` format using cryptographically secure random bytes.
+ * @returns {string[]} An array of 10 uppercase hex recovery codes.
+ */
 // Generate MFA recovery codes (10 codes, XXXX-XXXX-XXXX format)
 export function generateRecoveryCodes(): string[] {
   return Array.from({ length: 10 }, () => {
@@ -161,11 +218,21 @@ export function generateRecoveryCodes(): string[] {
   })
 }
 
+/**
+ * @description Normalizes (strips dashes, uppercases) and SHA-256-hashes a recovery code for safe at-rest comparison.
+ * @param {string} code - Recovery code as entered by the user (with or without dashes / case).
+ * @returns {string} Hex-encoded SHA-256 digest of the normalized code.
+ */
 // Hash a recovery code for storage
 export function hashRecoveryCode(code: string): string {
   return crypto.createHash('sha256').update(code.replace(/-/g, '').toUpperCase()).digest('hex')
 }
 
+/**
+ * @description Resolves the originating client IP from request headers, accounting for `x-forwarded-for` (taking the first hop) and `x-real-ip` set by Vercel/Cloudflare.
+ * @param {Request} request - Incoming Fetch API request.
+ * @returns {string} Best-guess IP, or the literal string `"unknown"` when no header is present.
+ */
 // Get client IP from request headers (works behind Vercel/Cloudflare proxy)
 export function getClientIp(request: Request): string {
   return (

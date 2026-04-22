@@ -2,6 +2,12 @@ import type { ExtractedJobData } from '@/types'
 import { stripHtml, extractSkillsFromText, normalizeWorkType } from '../normalizers'
 import { load, extractJsonLdJobPosting, pageTitle } from './shared'
 
+/**
+ * @description Parses an Ashby (ashbyhq.com / ashby.io) job page, preferring JSON-LD when present and falling back to DOM heuristics; infers company from the subdomain.
+ * @param {string} html - Raw HTML of the Ashby job page.
+ * @param {string} url - Original job URL, used for company inference and fallback `jobLink`.
+ * @returns {Partial<ExtractedJobData>} Extracted fields (title, company, location, work type, description, skills, jobLink).
+ */
 export function parseAshby(html: string, url: string): Partial<ExtractedJobData> {
   const $ = load(html)
 
