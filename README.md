@@ -2,6 +2,10 @@
 
 Rolvixa is a personal job-search tracker. It keeps applications, contacts, CV versions, interviews, and follow-ups in one place so you can see what you applied for, which CV you sent, and what needs attention next.
 
+**[Open the live demo](https://rolvixa.vercel.app/)**
+
+[![Rolvixa landing page with a job application dashboard preview](docs/images/rolvixa-landing.jpg)](https://rolvixa.vercel.app/)
+
 ## Features
 
 - **Application tracking** — Record companies, roles, application dates, statuses, job links, contacts, locations, and notes.
